@@ -13,7 +13,7 @@ import Avatar from "./Avatar";
 import Modal from "./Modal";
 import { useUser } from "@/context/UserContext";
 const editSchema = z.object({
-  username: z.string().min(2).optional().or(z.literal("")),
+  username: z.string().min(3).max(30).optional().or(z.literal("")),
   email: z.string().email().optional().or(z.literal("")),
   bio: z.string().max(150).optional().or(z.literal("")),
   password: z.string().min(6).optional().or(z.literal("")),

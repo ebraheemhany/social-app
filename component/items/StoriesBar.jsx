@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
+import { tr } from "@/lib/i18n";
 import { useGetStories, useCreateStory } from "@/Query/useStories";
 import AddStoryModal from "./AddStoryModal";
 import StoryViewer from "./StoryViewer";
@@ -26,7 +28,14 @@ export default function StoriesBar() {
   };
 
   const handlePost = (formData) => {
-    createStory(formData, { onSuccess: () => setShowModal(false) });
+    createStory(formData, {
+      onSuccess: () => {
+        setShowModal(false);
+        toast.success(tr("Story shared"));
+      },
+      onError: () =>
+        toast.error(tr("Your story wasn't shared. Try again.")),
+    });
   };
 
   const item = "flex w-[74px] shrink-0 flex-col items-center gap-1.5";

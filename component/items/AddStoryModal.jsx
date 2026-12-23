@@ -148,7 +148,7 @@ export default function AddStoryModal({ onClose, onPost, isPosting }) {
                 aria-pressed={textBg === bg}
                 className={`size-7 rounded-full ${
                   textBg === bg
-                    ? "ring-2 ring-white ring-offset-2 ring-offset-surface"
+                    ? "ring-2 ring-ink ring-offset-2 ring-offset-surface"
                     : ""
                 }`}
                 style={{ background: storyBackground(bg) }}

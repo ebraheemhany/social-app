@@ -38,6 +38,8 @@ const ar: Record<string, string> = {
   "Selected photo": "الصورة المختارة",
   "Remove media": "إزالة الملف",
   Upload: "الرفع",
+  "Story shared": "تم نشر القصة",
+  "Your story wasn't shared. Try again.": "لم يتم نشر القصة. حاول مرة أخرى.",
   "Your saved posts weren't updated. Try again.":
     "لم يتم تحديث المحفوظات. حاول مرة أخرى.",
   "Saved posts didn't load": "تعذر تحميل المحفوظات",
@@ -233,7 +235,10 @@ const ar: Record<string, string> = {
   "Back to sign in": "العودة إلى تسجيل الدخول",
 
   // Validation
-  "Name must be at least 2 characters": "الاسم يجب أن يكون حرفين على الأقل",
+  "Name must be at least 3 characters": "الاسم يجب أن يكون 3 أحرف على الأقل",
+  "Name must be at most 30 characters": "الاسم يجب ألا يزيد عن 30 حرفًا",
+  "Too many attempts, please try again after an hour":
+    "محاولات كثيرة. حاول مرة أخرى بعد ساعة.",
   "Invalid email address": "البريد الإلكتروني غير صحيح",
   "Invalid email": "البريد الإلكتروني غير صحيح",
   "Password must be at least 6 characters":

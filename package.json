@@ -45,7 +45,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-slick": "^0.23.13",
-    "@types/socket.io-client": "^1.4.36",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
     "shadcn": "^4.1.1",

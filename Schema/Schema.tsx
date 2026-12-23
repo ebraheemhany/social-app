@@ -4,7 +4,8 @@ export const signUpSchema = z
   .object({
     username: z
       .string()
-      .min(2, { message: "Name must be at least 2 characters" }),
+      .min(3, { message: "Name must be at least 3 characters" })
+      .max(30, { message: "Name must be at most 30 characters" }),
 
     email: z.string().email({ message: "Invalid email address" }),
 

@@ -82,7 +82,7 @@ const ForgetPasswordForm = () => {
 
   const onResetPassword = (data: ResetPasswordData) => {
     resetPassword(
-      { email, newPassword: data.newPassword },
+      { email, otp: otpForm.getValues("otp"), newPassword: data.newPassword },
       {
         onSuccess: () => {
           toast.success(tr("Password changed"));

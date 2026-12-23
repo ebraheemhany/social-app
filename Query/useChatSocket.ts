@@ -18,14 +18,17 @@ export const useChatSocket = (conversationId: number) => {
       socket.emit("join_conversation", conversationId);
     };
 
-    // ✅ لو connected خش على طول، لو لا استنى الـ connect
-    if (socket.connected) {
-      joinAndListen();
-    } else {
-      socket.on("connect", joinAndListen);
-    }
+    // Also after a reconnection: the server forgets the room when it drops
+    socket.on("connect", joinAndListen);
+    if (socket.connected) joinAndListen();
+    else socket.connect();
 
     const handleNewMessage = async (message: Message) => {
+      // Messages from my other conversations arrive here too
+      if (Number(message.conversation_id) !== conversationId) {
+        queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
+        return;
+      }
       queryClient.setQueryData<Message[]>(messagesKey(conversationId), (old = []) => {
         // A refetch may have brought it already
         if (old.some((m) => m.id === message.id)) return old;

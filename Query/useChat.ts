@@ -19,6 +19,8 @@ export interface Message {
   is_read: boolean;
   created_at: string;
   sender_id: number;
+  /** Only on messages that arrive live */
+  conversation_id?: number;
   sender_name: string;
   sender_image: string | null;
 }

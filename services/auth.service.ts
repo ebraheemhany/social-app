@@ -27,7 +27,9 @@ export const authApi = {
   },
   // logout
   logout: async () => {
-    const res = await api.post("/api/logout");
+    const res = await api.post("/api/logout", {
+      refreshToken: localStorage.getItem("refreshToken"),
+    });
     return res.data;
   },
 

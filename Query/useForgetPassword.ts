@@ -19,6 +19,14 @@ export const useVerifyOTP = () =>
 
 export const useResetPassword = () =>
   useMutation({
-    mutationFn: ({ email, newPassword }: { email: string; newPassword: string }) =>
-      api.post(`/api/reset-password`, { email, newPassword }),
+    mutationFn: ({
+      email,
+      otp,
+      newPassword,
+    }: {
+      email: string;
+      otp: string;
+      newPassword: string;
+    }) =>
+      api.post(`/api/reset-password`, { email, otp, newPassword }),
   });
