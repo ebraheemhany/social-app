@@ -1,59 +1,48 @@
 "use client";
-import React, { useEffect } from "react";
+
+import { useI18n } from "@/context/LangContext";
+import { MessageSquarePlus, WifiOff } from "lucide-react";
 import StoriesBar from "../items/StoriesBar";
 import CreatePost from "../items/CreatePost";
 import CommentSection from "../items/CommentSection";
-import { useGetAllPosts } from "@/Query/useGetAllPosts";
-import { useNotifications } from "@/Query/useNotifications";
-import { useUser } from "@/context/UserContext";
-import { useConversations } from "@/Query/useChat";
+import EmptyState from "../items/EmptyState";
 import { PostSkeleton } from "../items/skiltonPost";
+import { useGetAllPosts } from "@/Query/useGetAllPosts";
+
 const MainSection = () => {
+  const { t } = useI18n();
   const { data: posts, isLoading, error, refetch } = useGetAllPosts();
 
-  //  notifications and save it in context
-  const { setNotificationCount, setMessageCount } = useUser();
-  const { data } = useNotifications();
-  const unreadCount = data?.unread ?? 0;
-  useEffect(() => {
-    setNotificationCount(unreadCount);
-  }, [unreadCount]);
-
-  // add message count in context
-  const { data: conversations = [], isLoading: convLoading } =
-    useConversations();
-  const totalUnread = conversations.reduce(
-    (sum, conv) => sum + Number(conv.unread_count ?? 0),
-    0,
-  );
-  useEffect(() => {
-    setMessageCount(totalUnread);
-  }, [totalUnread]);
-
   return (
-    <div>
+    <div className="flex flex-col gap-3 sm:gap-4">
+      <h1 className="sr-only">{t("Home")}</h1>
       <StoriesBar />
       <CreatePost onPostCreated={refetch} />
 
       {isLoading ? (
-        <div className="text-gray-400 text-center mt-10">
-          <PostSkeleton />
-          <PostSkeleton />
-          <PostSkeleton />
-          <PostSkeleton />
-        </div>
+        [...Array(3)].map((_, i) => <PostSkeleton key={i} />)
       ) : error ? (
-        <div className="text-red-400 text-center mt-10">
-          Failed to load posts
+        <div className="card">
+          <EmptyState
+            icon={WifiOff}
+            title="Posts didn't load"
+            hint="Check your connection and try again."
+          >
+            <button onClick={() => refetch()} className="btn btn-primary">
+              {t("Try again")}
+            </button>
+          </EmptyState>
         </div>
       ) : posts?.length === 0 ? (
-        <div className="text-gray-400 text-center mt-10">No posts yet</div>
-      ) : (
-        <div className="flex flex-col gap-2 pb-24">
-          {posts?.map((post) => (
-            <CommentSection key={post.id} post={post} />
-          ))}
+        <div className="card">
+          <EmptyState
+            icon={MessageSquarePlus}
+            title="No posts yet"
+            hint="Write the first one, or follow people to fill your feed."
+          />
         </div>
+      ) : (
+        posts?.map((post) => <CommentSection key={post.id} post={post} />)
       )}
     </div>
   );

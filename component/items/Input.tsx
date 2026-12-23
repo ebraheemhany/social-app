@@ -8,6 +8,7 @@ import {
   Path,
 } from "react-hook-form";
 import { Eye, EyeOff } from "lucide-react";
+import { useI18n } from "@/context/LangContext";
 
 type InputProps<T extends FieldValues> = {
   name: Path<T>;
@@ -26,6 +27,7 @@ const Input = <T extends FieldValues>({
   register,
   error,
 }: InputProps<T>) => {
+  const { t } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
 
   const isPassword = type === "password";
@@ -33,29 +35,34 @@ const Input = <T extends FieldValues>({
 
   return (
     <div>
-      <div
-        className="w-full px-4 py-3 rounded-xl bg-[#e8e6f0] text-[#3b3270] placeholder-[#9490b8] flex items-center gap-2
-            text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/60 transition"
-      >
-        {icon}
+      <div className="relative">
+        <span className="pointer-events-none absolute top-1/2 start-4 -translate-y-1/2 text-faint [&_svg]:size-[18px]">
+          {icon}
+        </span>
         <input
           type={inputType}
           {...register(name)}
-          className="w-full outline-none bg-transparent"
-          placeholder={placeholder}
+          className={`field h-12 ps-11 ${isPassword ? "pe-12" : ""} ${error ? "border-coral" : ""}`}
+          placeholder={t(placeholder)}
+          aria-label={t(placeholder)}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${name}-error` : undefined}
         />
         {isPassword && (
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="text-[#9490b8] hover:text-[#6d28d9] transition cursor-pointer"
+            aria-label={showPassword ? t("Hide password") : t("Show password")}
+            className="icon-btn absolute top-1/2 end-1.5 -translate-y-1/2"
           >
-            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         )}
       </div>
       {error && (
-        <p className="text-red-400 text-[11px] ml-3">{error.message}</p>
+        <p id={`${name}-error`} className="mt-1.5 text-sm text-coral">
+          {t(error.message ?? "")}
+        </p>
       )}
     </div>
   );

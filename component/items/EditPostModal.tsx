@@ -1,10 +1,13 @@
 // component/items/EditPostModal.tsx
 "use client";
 
+import { useI18n } from "@/context/LangContext";
 import { useState } from "react";
 import { X, ImageIcon } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18n";
+import Modal from "./Modal";
 import { useUpdatePost } from "@/Query/useUpdatePost";
 
 type Post = {
@@ -20,6 +23,7 @@ type Props = {
 };
 
 export const EditPostModal = ({ post, onClose }: Props) => {
+  const { t } = useI18n();
   const [content, setContent] = useState(post.content || "");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(post.media_url);
@@ -35,7 +39,7 @@ export const EditPostModal = ({ post, onClose }: Props) => {
 
   const handleSubmit = () => {
     if (!content && !file && !post.media_url) {
-      toast.error("Post cannot be empty");
+      toast.error(tr("Add some text or media first"));
       return;
     }
 
@@ -47,96 +51,82 @@ export const EditPostModal = ({ post, onClose }: Props) => {
       { postId: post.id, formData },
       {
         onSuccess: () => {
-          toast.success("Post updated successfully");
+          toast.success(tr("Post updated"));
           onClose();
         },
         onError: (err: any) => {
-          toast.error(err.response?.data?.message || "Failed to update post");
+          toast.error(tr(err.response?.data?.message || "Your changes weren't saved. Try again."));
         },
       },
     );
   };
 
+  const isVideo = file
+    ? file.type.startsWith("video/")
+    : post.media_type === "video";
+
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-      <div className="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-full max-w-md relative">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white text-lg font-bold">Edit Post</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal title="Edit post" onClose={onClose}>
+      <textarea
+        dir="auto"
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        placeholder={t("What's on your mind?")}
+        aria-label={t("Post text")}
+        rows={4}
+        className="field resize-none"
+      />
 
-        {/* Content */}
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="What's on your mind?"
-          rows={4}
-          className="w-full bg-gray-800 text-white placeholder-gray-500 rounded-xl px-4 py-3 outline-none border border-gray-700 focus:border-purple-500 resize-none"
-        />
-
-        {/* Media Preview */}
-        {preview && (
-          <div className="relative mt-3 rounded-xl overflow-hidden">
-            {post.media_type === "video" && !file ? (
-              <video
-                src={preview}
-                className="w-full max-h-48 object-cover rounded-xl"
-                controls
-              />
-            ) : (
-              <Image
-                src={preview}
-                alt="preview"
-                width={400}
-                height={200}
-                className="w-full max-h-48 object-cover rounded-xl"
-              />
-            )}
+      {preview && (
+        <div className="relative mt-3 overflow-hidden rounded-xl bg-canvas">
+          {isVideo ? (
+            <video src={preview} className="max-h-64 w-full" controls />
+          ) : (
+            <Image
+              src={preview}
+              alt={t("Post media")}
+              width={600}
+              height={400}
+              className="h-auto max-h-64 w-full object-contain"
+            />
+          )}
+          {file && (
             <button
               onClick={() => {
-                setPreview(null);
+                setPreview(post.media_url);
                 setFile(null);
               }}
-              className="absolute top-2 right-2 bg-black/60 rounded-full p-1 hover:bg-black"
+              aria-label={t("Undo media change")}
+              className="absolute top-2 end-2 flex size-8 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
             >
-              <X className="w-4 h-4 text-white" />
+              <X size={16} />
             </button>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex items-center justify-between mt-4">
-          <label className="flex items-center gap-2 text-gray-400 hover:text-green-400 cursor-pointer transition text-sm">
-            <ImageIcon className="w-5 h-5 text-green-400" />
-            Change Media
-            <input
-              type="file"
-              accept="image/*,video/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </label>
-
-          <div className="flex gap-3">
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-gray-700 text-gray-300 hover:bg-gray-800 transition text-sm"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleSubmit}
-              disabled={isPending}
-              className="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-bold disabled:opacity-70 text-sm"
-            >
-              {isPending ? "Saving..." : "Save"}
-            </button>
-          </div>
+          )}
         </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <label className="btn cursor-pointer px-3 text-mute focus-within:outline-2 focus-within:outline-sky hover:bg-raised hover:text-ink">
+          <ImageIcon size={18} className="text-mint" />
+          {post.media_url ? t("Change media") : t("Add media")}
+          <input
+            type="file"
+            accept="image/*,video/*"
+            onChange={handleFileChange}
+            className="sr-only"
+          />
+        </label>
+        <button onClick={onClose} className="btn btn-quiet ms-auto">
+          {t("Cancel")}
+        </button>
+        <button
+          onClick={handleSubmit}
+          disabled={isPending}
+          className="btn btn-primary"
+        >
+          {isPending ? t("Saving...") : t("Save")}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 };

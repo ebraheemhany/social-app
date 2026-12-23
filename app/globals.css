@@ -2,63 +2,172 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* react slick */
-@import "slick-carousel/slick/slick.css";
-@import "slick-carousel/slick/slick-theme.css";
-
-
-
-/* 
----break--- */
 @custom-variant dark (&:is(.dark *));
 
-body {
-  background-color: black;
-  width: 100%;
-  height: 100%;
+/* ── Design tokens ─────────────────────────────────────────────
+   Every colour in the app comes from here. Blues are taken from the logo. */
+@theme {
+  --color-canvas: #f0f2f6;
+  --color-surface: #ffffff;
+  --color-raised: #edf0f5;
+  --color-line: #dce1ea;
+  --color-ink: #14192a;
+  --color-mute: #4d586f;
+  --color-faint: #67728a;
+  --color-brand: #0b63ce;
+  --color-brand-deep: #084fa6;
+  --color-sky: #0b63ce;
+  --color-coral: #d6304a;
+  --color-mint: #12805c;
+
+  /* Figtree by name, not var(--font-latin): that variable also lists an Arial
+     fallback, whose Arabic letters would win over Almarai */
+  --font-sans: "Figtree", var(--font-arabic), system-ui, sans-serif;
+  --font-display: var(--font-sans);
 }
 
-.custom-scroll::-webkit-scrollbar {
-  height: 5px;
-  width: 5px;
+/* Read by the shadcn Toaster */
+:root {
+  --popover: #ffffff;
+  --popover-foreground: #14192a;
+  --border: #dce1ea;
+  --radius: 0.625rem;
+  color-scheme: light;
 }
 
-.custom-scroll::-webkit-scrollbar-track {
-  background: transparent;
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
+  }
+
+  /* An empty dir="auto" field counts as left-to-right; keep its placeholder
+     on the side of the interface language until something is typed */
+  :is(input, textarea):placeholder-shown {
+    direction: inherit;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: white;
+  }
 }
 
-.custom-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #555, #888);
-  border-radius: 999px;
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 150ms, color 150ms, border-color 150ms;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    color: white;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-deep);
+  }
+  .btn-quiet {
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-line);
+  }
+  .btn-danger {
+    background: #c43d2b;
+    color: white;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #a83223;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.75rem;
+    color: var(--color-mute);
+    transition: background-color 150ms, color 150ms;
+  }
+  .icon-btn:hover {
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+
+  .field {
+    width: 100%;
+    padding: 0.7rem 0.95rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    outline: none;
+    transition: border-color 150ms;
+  }
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+  .field:focus {
+    border-color: var(--color-sky);
+  }
+
+  .skeleton {
+    background: var(--color-raised);
+    border-radius: 0.5rem;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
 }
 
-.custom-scroll::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(90deg, #777, #aaa);
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
 
-
-
-/* start styling to reack slick */
-.slick-slider {
-  position: relative;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-/* زرار next */
-.slick-next {
-  top: -20px !important;
-  right: 0 !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-
-/* زرار prev */
-.slick-prev {
-  top: -20px !important;
-  right: 50px !important;
-  left: auto !important;
-}
-/* end styling to reack slick */
-
-
-
-
-
-

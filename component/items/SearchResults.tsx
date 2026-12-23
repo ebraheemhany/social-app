@@ -1,110 +1,124 @@
-// component/items/SearchResults.tsx
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useI18n } from "@/context/LangContext";
+import Link from "next/link";
+import { Heart, MessageCircle, SearchX } from "lucide-react";
+import Avatar from "./Avatar";
+import EmptyState from "./EmptyState";
+import { textDir } from "@/lib/textDir";
 
-type Props = {
-  users: any[];
-  posts: any[];
-  loading: boolean;
-  query: string;
-  executeSearch: (term: string) => void;
+type FoundUser = {
+  id: number;
+  username: string;
+  bio?: string | null;
+  avatar_url?: string | null;
+  profile_image?: string | null;
 };
 
-const SearchResults = ({
-  users,
-  posts,
-  loading,
-  query,
-  executeSearch,
-}: Props) => {
-  const router = useRouter();
+type FoundPost = {
+  id: number;
+  content: string | null;
+  likes_count: number;
+  comments_count: number;
+};
 
-  if (!query.trim()) return null;
+type Props = {
+  users: FoundUser[];
+  posts: FoundPost[];
+  loading: boolean;
+  query: string;
+  saveSearch: (term: string) => void;
+};
 
+const SearchResults = ({ users, posts, loading, query, saveSearch }: Props) => {
+  const { t } = useI18n();
   if (loading) {
     return (
-      <div className="bg-[#1E1E22] border border-gray-700 rounded-xl p-4 mb-5">
-        <p className="text-gray-400 text-sm text-center">جاري البحث...</p>
+      <div className="flex flex-col gap-3">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="skeleton h-16 rounded-2xl" />
+        ))}
       </div>
     );
   }
 
   if (!users.length && !posts.length) {
     return (
-      <div className="bg-[#1E1E22] border border-gray-700 rounded-xl p-4 mb-5">
-        <p className="text-gray-400 text-sm text-center">
-          لا توجد نتائج لـ "{query}"
-        </p>
+      <div className="card">
+        <EmptyState
+          icon={SearchX}
+          title={t("No results for “{query}”", { query })}
+          hint="Check the spelling, or try a shorter word."
+        />
       </div>
     );
   }
 
-
-
   return (
-    <div className="bg-[#1E1E22] border border-gray-700 rounded-xl p-4 mb-5 flex flex-col gap-4">
-      {/* Users */}
+    <div className="flex flex-col gap-6">
       {users.length > 0 && (
-        <div>
-          <p className="text-xs text-gray-500 mb-2">أشخاص</p>
-          <div className="flex flex-col gap-2">
+        <section>
+          <h2 className="mb-2 font-semibold">{t("People")}</h2>
+          <div className="card divide-y divide-line overflow-hidden">
             {users.map((user) => (
-              <div
-                onClick={() => {
-                  executeSearch(user.username); // 1. حفظ في السجل
-                  router.push(`/OuherProfile/${user.id}`); // 2. الانتقال
-                }}
+              <Link
                 key={user.id}
-                className="flex items-center gap-3 cursor-pointer hover:bg-[#2a2a2e] p-2 rounded-lg transition"
+                href={`/OuherProfile/${user.id}`}
+                onClick={() => saveSearch(user.username)}
+                className="flex items-center gap-3 p-3 transition-colors hover:bg-raised"
               >
-                <div className="relative w-8 h-8 rounded-full overflow-hidden bg-gray-700 flex-shrink-0">
-                  {user.avatar_url && (
-                    <Image
-                      src={user.avatar_url}
-                      alt={user.username}
-                      fill
-                      className="object-cover"
-                    />
-                  )}
-                </div>
-                <div>
-                  <p className="text-white text-sm">@{user.username}</p>
+                <Avatar
+                  src={user.profile_image ?? user.avatar_url}
+                  name={user.username}
+                  size={42}
+                />
+                <span className="min-w-0">
+                  <span
+                    dir="auto"
+                    className="block truncate text-start text-sm font-semibold"
+                  >
+                    {user.username}
+                  </span>
                   {user.bio && (
-                    <p className="text-gray-400 text-xs truncate max-w-[200px]">
+                    <span
+                      dir="auto"
+                      className="block truncate text-start text-sm text-mute"
+                    >
                       {user.bio}
-                    </p>
+                    </span>
                   )}
-                </div>
-              </div>
+                </span>
+              </Link>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Posts */}
       {posts.length > 0 && (
-        <div>
-          <p className="text-xs text-gray-500 mb-2">منشورات</p>
-          <div className="flex flex-col gap-2">
+        <section>
+          <h2 className="mb-2 font-semibold">{t("Posts")}</h2>
+          <div className="card divide-y divide-line overflow-hidden">
             {posts.map((post) => (
-              <div
+              <Link
                 key={post.id}
-                onClick={() => {
-                  // هنا سنحفظ نص البحث الأصلي الذي استخدمه المستخدم للعثور على هذا البوست
-                  executeSearch(query);
-                  router.push(`/posts/${post.id}`);
-                }}
-                className="border border-gray-700 rounded-lg p-3 cursor-pointer hover:bg-[#2a2a2e] transition"
+                href={`/posts/${post.id}`}
+                onClick={() => saveSearch(query)}
+                dir={textDir(post.content)}
+                className="block p-4 transition-colors hover:bg-raised"
               >
-                <p className="text-white text-sm">{post.content}</p>
-                <div className="flex gap-2 text-xs text-gray-400 mt-1">
-                  <span>❤️ {post.likes_count}</span>
-                  <span>💬 {post.comments_count}</span>
-                </div>
-              </div>
+                <p className="line-clamp-3 text-[15px]">
+                  {post.content || t("Photo or video")}
+                </p>
+                <p className="mt-2 flex gap-4 text-xs text-mute tabular-nums">
+                  <span className="flex items-center gap-1">
+                    <Heart size={14} /> {post.likes_count}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <MessageCircle size={14} /> {post.comments_count}
+                  </span>
+                </p>
+              </Link>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

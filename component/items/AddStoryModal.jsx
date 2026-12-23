@@ -1,24 +1,28 @@
 "use client";
+import { useI18n } from "@/context/LangContext";
 import { useState, useRef } from "react";
 import Image from "next/image";
+import { ArrowLeft, ImageIcon, Type, Video, X } from "lucide-react";
+import Modal from "./Modal";
 
-export default function AddStoryModal({ onClose, onPost, isPosting, profile }) {
+export default function AddStoryModal({ onClose, onPost, isPosting }) {
+  const { t } = useI18n();
   const [step, setStep] = useState("choose");
   const [preview, setPreview] = useState(null);
   const [file, setFile] = useState(null);
   const [textContent, setTextContent] = useState("");
   const [textBg, setTextBg] = useState(
-    "linear-gradient(135deg,#667eea,#764ba2)",
+    "linear-gradient(160deg,#0a72cc,#0b2f5c)",
   );
   const fileRef = useRef();
 
   const bgs = [
-    "linear-gradient(135deg,#667eea,#764ba2)",
-    "linear-gradient(135deg,#f093fb,#f5576c)",
-    "linear-gradient(135deg,#4facfe,#00f2fe)",
-    "linear-gradient(135deg,#43e97b,#38f9d7)",
-    "linear-gradient(135deg,#fa709a,#fee140)",
-    "linear-gradient(135deg,#a18cd1,#fbc2eb)",
+    "linear-gradient(160deg,#0a72cc,#0b2f5c)",
+    "linear-gradient(160deg,#0f7a6c,#0a3a3f)",
+    "linear-gradient(160deg,#c2492f,#5c1f2b)",
+    "linear-gradient(160deg,#96406b,#3a1f4a)",
+    "linear-gradient(160deg,#8a5d10,#3f2712)",
+    "linear-gradient(160deg,#3b4a66,#121826)",
   ];
 
   const handleFileChange = (e) => {
@@ -48,15 +52,24 @@ export default function AddStoryModal({ onClose, onPost, isPosting, profile }) {
     onPost(formData);
   };
 
+  const reset = () => {
+    setStep("choose");
+    setPreview(null);
+    setFile(null);
+  };
+
+  const options = [
+    { key: "image", label: "Photo", icon: ImageIcon, tint: "text-mint" },
+    { key: "video", label: "Video", icon: Video, tint: "text-coral" },
+    { key: "text", label: "Text", icon: Type, tint: "text-sky" },
+  ];
+
   const canPost =
     (step === "text" && textContent.trim()) ||
     ((step === "image" || step === "video") && file);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
+    <Modal title="New story" onClose={onClose} className="max-w-sm">
       <input
         ref={fileRef}
         type="file"
@@ -64,189 +77,115 @@ export default function AddStoryModal({ onClose, onPost, isPosting, profile }) {
         onChange={handleFileChange}
       />
 
-      <div className="bg-[#1E1E22] rounded-2xl border border-gray-700 w-[340px] overflow-hidden shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700">
-          <button
-            onClick={
-              step === "choose"
-                ? onClose
-                : () => {
-                    setStep("choose");
-                    setPreview(null);
-                    setFile(null);
-                  }
-            }
-            className="text-gray-400 hover:text-white transition-colors text-sm"
-          >
-            {step === "choose" ? "cancel" : "← back"}
-          </button>
-          <span className="text-white text-sm font-medium">new Story</span>
-          <div className="flex items-center gap-2">
-            {profile?.profile_image ? ( // ✅ profile_image بدل avatar_url
-              <Image
-                src={profile.profile_image}
-                alt="avatar"
-                width={28}
-                height={28}
-                className="rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
-                {profile?.username?.[0]?.toUpperCase()}
-              </div>
-            )}
-            <span className="text-gray-400 text-xs">{profile?.username}</span>
-          </div>
+      {step === "choose" && (
+        <div className="grid grid-cols-3 gap-3">
+          {options.map(({ key, label, icon: Icon, tint }) => (
+            <button
+              key={key}
+              onClick={() =>
+                key === "text" ? setStep("text") : handleChooseFile(key)
+              }
+              className="flex aspect-[3/4] flex-col items-center justify-center gap-3 rounded-2xl bg-raised text-sm font-semibold transition-colors hover:bg-line"
+            >
+              <Icon size={26} className={tint} />
+              {t(label)}
+            </button>
+          ))}
         </div>
+      )}
 
-        {/* Step 1 — اختر النوع */}
-        {step === "choose" && (
-          <div className="p-5 flex flex-col gap-3">
-            <p className="text-gray-400 text-xs text-center mb-1">
-              Choose Story Type
-            </p>
-
-            <button
-              onClick={() => handleChooseFile("image")}
-              className="flex items-center gap-3 bg-[#2a2a3e] hover:bg-[#33334a] transition-colors rounded-xl px-4 py-3"
-            >
-              <span className="text-2xl">🖼️</span>
-              <div className="text-left">
-                <p className="text-white text-sm font-medium">Image</p>
-                <p className="text-gray-500 text-xs">
-                  Upload an image from your device
-                </p>
-              </div>
-            </button>
-
-            <button
-              onClick={() => handleChooseFile("video")}
-              className="flex items-center gap-3 bg-[#2a2a3e] hover:bg-[#33334a] transition-colors rounded-xl px-4 py-3"
-            >
-              <span className="text-2xl">🎬</span>
-              <div className="text-left">
-                <p className="text-white text-sm font-medium">Video</p>
-                <p className="text-gray-500 text-xs">
-                  Upload a video from your device
-                </p>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setStep("text")}
-              className="flex items-center gap-3 bg-[#2a2a3e] hover:bg-[#33334a] transition-colors rounded-xl px-4 py-3"
-            >
-              <span className="text-2xl">✍️</span>
-              <div className="text-left">
-                <p className="text-white text-sm font-medium">Text</p>
-                <p className="text-gray-500 text-xs">Write a text story</p>
-              </div>
-            </button>
-          </div>
-        )}
-
-        {/* Step 2 — معاينة صورة / فيديو */}
-        {(step === "image" || step === "video") && (
-          <div className="p-4 flex flex-col gap-4">
-            {preview ? (
-              <div className="relative w-full h-[380px] rounded-xl overflow-hidden bg-black">
-                {step === "image" ? (
-                  <Image
-                    src={preview}
-                    alt="preview"
-                    fill
-                    className="object-contain"
-                  />
-                ) : (
-                  <video
-                    src={preview}
-                    controls
-                    className="w-full h-full object-contain"
-                  />
-                )}
-                <button
-                  onClick={() => {
-                    setPreview(null);
-                    setFile(null);
-                  }}
-                  className="absolute top-2 right-2 bg-black/60 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm hover:bg-black/80"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => fileRef.current.click()}
-                className="w-full h-[200px] rounded-xl border-2 border-dashed border-gray-600 flex flex-col items-center justify-center gap-2 text-gray-500 hover:border-gray-400 hover:text-gray-300 transition-colors"
-              >
-                <span className="text-3xl">
-                  {step === "image" ? "🖼️" : "🎬"}
-                </span>
-                <span className="text-sm">
-                  Click to choose {step === "image" ? "image" : "video"}
-                </span>
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Step 2 — نص */}
-        {step === "text" && (
-          <div className="p-4 flex flex-col gap-4">
-            <div
-              className="w-full h-[200px] rounded-xl flex items-center justify-center p-4"
-              style={{ background: textBg }}
-            >
-              <textarea
-                value={textContent}
-                onChange={(e) => setTextContent(e.target.value)}
-                placeholder="write your story..."
-                maxLength={150}
-                className="bg-transparent text-white text-center text-lg font-medium placeholder-white/60 resize-none outline-none w-full h-full"
+      {(step === "image" || step === "video") &&
+        (preview ? (
+          <div className="relative h-[380px] w-full overflow-hidden rounded-xl bg-canvas">
+            {step === "image" ? (
+              <Image
+                src={preview}
+                alt={t("Story preview")}
+                fill
+                className="object-contain"
               />
-            </div>
-            <div className="flex gap-2 justify-center">
-              {bgs.map((bg) => (
-                <button
-                  key={bg}
-                  onClick={() => setTextBg(bg)}
-                  className={`w-7 h-7 rounded-full border-2 transition-transform ${
-                    textBg === bg
-                      ? "border-white scale-110"
-                      : "border-transparent"
-                  }`}
-                  style={{ background: bg }}
-                />
-              ))}
-            </div>
-            <p className="text-gray-600 text-xs text-center">
-              {textContent.length}/150
-            </p>
-          </div>
-        )}
-
-        {/* Footer */}
-        {step !== "choose" && (
-          <div className="px-4 pb-4">
+            ) : (
+              <video
+                src={preview}
+                controls
+                className="h-full w-full object-contain"
+              />
+            )}
             <button
-              onClick={handlePost}
-              disabled={!canPost || isPosting}
-              className="w-full py-3 rounded-xl font-medium text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{
-                background:
-                  canPost && !isPosting
-                    ? "linear-gradient(135deg,#667eea,#764ba2)"
-                    : undefined,
-                color: "white",
-                backgroundColor: !canPost || isPosting ? "#2a2a3e" : undefined,
+              onClick={() => {
+                setPreview(null);
+                setFile(null);
               }}
+              aria-label={t("Remove media")}
+              className="absolute top-2 end-2 flex size-8 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
             >
-              {isPosting ? "Posting..." : "Post Story ✨"}
+              <X size={16} />
             </button>
           </div>
-        )}
-      </div>
-    </div>
+        ) : (
+          <button
+            onClick={() => handleChooseFile(step)}
+            className="flex h-52 w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line text-sm text-mute transition-colors hover:border-sky hover:text-ink"
+          >
+            {step === "image" ? <ImageIcon size={28} /> : <Video size={28} />}
+            {t(step === "image" ? "Choose a photo" : "Choose a video")}
+          </button>
+        ))}
+
+      {step === "text" && (
+        <>
+          <div
+            className="flex h-64 w-full flex-col justify-center rounded-xl p-5"
+            style={{ background: textBg }}
+          >
+            <textarea
+              autoFocus
+              dir="auto"
+              value={textContent}
+              onChange={(e) => setTextContent(e.target.value)}
+              placeholder={t("Write something")}
+              aria-label={t("Story text")}
+              maxLength={150}
+              className="field-sizing-content max-h-full w-full resize-none bg-transparent text-center text-xl font-semibold text-white outline-none placeholder:text-white/70"
+            />
+          </div>
+          <div className="mt-4 flex items-center gap-2.5">
+            {bgs.map((bg, i) => (
+              <button
+                key={bg}
+                onClick={() => setTextBg(bg)}
+                aria-label={t("Background {n}", { n: i + 1 })}
+                aria-pressed={textBg === bg}
+                className={`size-7 rounded-full ${
+                  textBg === bg
+                    ? "ring-2 ring-white ring-offset-2 ring-offset-surface"
+                    : ""
+                }`}
+                style={{ background: bg }}
+              />
+            ))}
+            <span className="ms-auto text-xs text-faint tabular-nums">
+              {textContent.length}/150
+            </span>
+          </div>
+        </>
+      )}
+
+      {step !== "choose" && (
+        <div className="mt-5 flex gap-2">
+          <button onClick={reset} className="btn btn-quiet min-h-11">
+            <ArrowLeft size={16} className="rtl:rotate-180" />
+            {t("Back")}
+          </button>
+          <button
+            onClick={handlePost}
+            disabled={!canPost || isPosting}
+            className="btn btn-primary min-h-11 flex-1"
+          >
+            {isPosting ? t("Sharing...") : t("Share story")}
+          </button>
+        </div>
+      )}
+    </Modal>
   );
 }

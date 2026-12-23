@@ -1,50 +1,45 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import LeftSection from "@/component/leftSection/leftSection";
+import { useI18n } from "@/context/LangContext";
+import { useParams, useRouter } from "next/navigation";
+import { ArrowLeft, FileQuestion } from "lucide-react";
 import CommentSection from "@/component/items/CommentSection";
-import RighteSection from "@/component/righteSection/righteSection";
+import EmptyState from "@/component/items/EmptyState";
+import { PostSkeleton } from "@/component/items/skiltonPost";
 import { useGetPost } from "@/Query/usePostByID";
+
 export default function PostPage() {
+  const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
-
-  const { data: post, isLoading, error } = useGetPost(id);
-
-  if (isLoading) return <p>Loading...</p>;
-  if (error)
-    return (
-      <p className="text-red-400">
-        Error loading post: {(error as Error).message || "Unknown error"}
-      </p>
-    );
-
-  if (!post) return <p>Loading...</p>;
+  const router = useRouter();
+  const { data: post, isLoading } = useGetPost(id);
 
   return (
-    <div className="w-full flex justify-center">
-      {/* container */}
-      <div className="w-full md:w-[95%] lg:w-[90%] relative bg-black text-white">
-        <div className="flex gap-4">
-          {/* left section (fixed) */}
-          <div className="hidden md:block md:w-[30%] lg:w-[20%]">
-            <div className="fixed top-0 h-screen md:w-[25%] lg:w-[16%]">
-              <LeftSection />
-            </div>
-          </div>
-
-          {/* main section */}
-          <div className="w-full md:w-[70%] lg:w-[60%] mt-22 md:mt-10 mb-20 md:mb-0">
-            <CommentSection post={post} />
-          </div>
-
-          {/* right section */}
-          <div className="w-[20%] hidden lg:block">
-            <div className="fixed top-0 w-[16%]">
-              <RighteSection />
-            </div>
-          </div>
-        </div>
+    <>
+      <div className="mb-4 flex items-center gap-2">
+        <button
+          onClick={() => router.back()}
+          aria-label={t("Go back")}
+          className="icon-btn"
+        >
+          <ArrowLeft size={20} className="rtl:rotate-180" />
+        </button>
+        <h1 className="text-lg font-semibold">{t("Post")}</h1>
       </div>
-    </div>
+
+      {isLoading ? (
+        <PostSkeleton />
+      ) : post ? (
+        <CommentSection post={post} defaultOpen />
+      ) : (
+        <div className="card">
+          <EmptyState
+            icon={FileQuestion}
+            title="This post isn't available"
+            hint="It may have been deleted, or the connection dropped."
+          />
+        </div>
+      )}
+    </>
   );
 }

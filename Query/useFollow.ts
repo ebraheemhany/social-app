@@ -113,7 +113,8 @@ export const useToggleFollow = (targetUserId: number) => {
     if (!old) return old;
     return {
       ...old,
-      followers: old.following ? old.followers - 1 : old.followers + 1,
+      followers:
+        Number(old.followers) + (previousIsFollowing?.isFollowing ? -1 : 1),
     };
   },
 );

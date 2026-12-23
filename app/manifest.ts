@@ -7,11 +7,11 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Social media platform",
     start_url: "/",
     display: "standalone",
-    background_color: "#0f1117",
-    theme_color: "#0f1117",
+    background_color: "#ffffff",
+    theme_color: "#0b63ce",
     icons: [
       {
-        src: "/icon/logo.svg",
+        src: "/icon/mark.svg",
         sizes: "any",
         type: "image/svg+xml",
       },

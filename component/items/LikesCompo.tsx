@@ -4,17 +4,17 @@ import { Heart } from "lucide-react";
 import { useToggleLike } from "@/Query/useLikes";
 import { useQueryClient } from "@tanstack/react-query";
 import { POSTS_KEY, Post } from "@/Query/useGetAllPosts";
+import { useI18n } from "@/context/LangContext";
 import { useUser } from "@/context/UserContext";
 
 const LikesCompo = ({
   postId,
   isLiked,
-  likesCount,
 }: {
   postId: number;
   isLiked: boolean;
-  likesCount: number;
 }) => {
+  const { t } = useI18n();
   const { user } = useUser();
   const queryClient = useQueryClient();
   const currentUserId = user ? Number(user.id) : 0;
@@ -33,16 +33,28 @@ const LikesCompo = ({
           ? {
               ...p,
               is_liked: !p.is_liked,
-              likes_count: p.is_liked ? p.likes_count - 1 : p.likes_count + 1,
+              likes_count: Number(p.likes_count) + (p.is_liked ? -1 : 1),
             }
           : p,
       ),
+    );
+
+    // The single-post page reads its own cache entry
+    queryClient.setQueryData<Post>(["post", String(postId)], (old) =>
+      old
+        ? {
+            ...old,
+            is_liked: !old.is_liked,
+            likes_count: Number(old.likes_count) + (old.is_liked ? -1 : 1),
+          }
+        : old,
     );
 
     toggleLike(undefined, {
       onError: () => {
         // ✅ rollback لو فشل
         queryClient.invalidateQueries({ queryKey: POSTS_KEY });
+        queryClient.invalidateQueries({ queryKey: ["post", String(postId)] });
       },
     });
   };
@@ -51,20 +63,11 @@ const LikesCompo = ({
     <button
       onClick={handleClick}
       disabled={!user || isPending}
-      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] transition ${
-        !user
-          ? "text-gray-500 cursor-not-allowed"
-          : isLiked
-            ? "text-red-500"
-            : "text-gray-400"
-      }`}
+      aria-pressed={isLiked}
+      className={`btn min-h-10 px-2 hover:bg-raised ${isLiked ? "text-coral" : "text-mute"}`}
     >
-      <Heart
-        size={16}
-        fill={isLiked ? "currentColor" : "none"}
-        stroke="currentColor"
-      />
-      {likesCount}
+      <Heart size={19} fill={isLiked ? "currentColor" : "none"} />
+      {t(isLiked ? "Liked" : "Like")}
     </button>
   );
 };

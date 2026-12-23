@@ -1,253 +1,154 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import LeftSection from "@/component/leftSection/leftSection";
-import RighteSection from "@/component/righteSection/righteSection";
+import { useI18n } from "@/context/LangContext";
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Bell,
+  Heart,
+  MessageCircle,
+  MessageSquare,
+  UserPlus,
+  X,
+} from "lucide-react";
+import Avatar from "@/component/items/Avatar";
+import EmptyState from "@/component/items/EmptyState";
+import FollowButton from "@/component/items/FollowButton";
+import PageHeader from "@/component/items/PageHeader";
+import Tabs from "@/component/items/Tabs";
+import { timeAgo } from "@/lib/time";
 import {
   useNotifications,
   useMarkAllAsRead,
   useDeleteNotification,
+  type AppNotification,
 } from "@/Query/useNotifications";
-import { useUser } from "@/context/UserContext";
-import type { AppNotification } from "@/Query/useNotifications";
-import { useRouter } from "next/navigation";
-import { formatDistanceToNow } from "date-fns";
-import { X } from "lucide-react";
 
-const tabs = [
-  { key: "all", label: "all" },
-  { key: "like", label: "likes" },
-  { key: "follow", label: "follows" },
-  { key: "comment", label: "comments" },
-  { key: "message", label: "messages" },
+type TabKey = "all" | AppNotification["type"];
+
+const tabs: { key: TabKey; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "like", label: "Likes" },
+  { key: "comment", label: "Comments" },
+  { key: "follow", label: "Follows" },
+  { key: "message", label: "Messages" },
 ];
 
-const getMessage = (type: string, username: string) => {
-  switch (type) {
-    case "like":
-      return `${username} liked your post ❤️`;
-    case "follow":
-      return `${username} started following you 👤`;
-    case "comment":
-      return `${username} commented on your post 💬`;
-    case "message":
-      return `${username} sent you a message ✉️`;
-    default:
-      return "";
-  }
+const kinds = {
+  like: { text: "liked your post", icon: Heart, tint: "bg-coral" },
+  comment: {
+    text: "commented on your post",
+    icon: MessageCircle,
+    tint: "bg-sky",
+  },
+  follow: { text: "started following you", icon: UserPlus, tint: "bg-mint" },
+  message: { text: "sent you a message", icon: MessageSquare, tint: "bg-sky" },
+};
+
+const linkFor = (n: AppNotification) => {
+  if (n.type === "message") return "/Messages";
+  if (n.type !== "follow" && n.post_id) return `/posts/${n.post_id}`;
+  return `/OuherProfile/${n.sender_id}`;
 };
 
 export default function NotificationsPage() {
-  const [tab, setTab] = useState("all");
-  const router = useRouter();
-  const { user, notificationCount } = useUser();
-
+  const { t, lang } = useI18n();
+  const [tab, setTab] = useState<TabKey>("all");
   const { data, isLoading } = useNotifications();
   const { mutate: markAllAsRead } = useMarkAllAsRead();
   const { mutate: removeNotification } = useDeleteNotification();
 
   const notifications = data?.notifications ?? [];
-  // const unreadCount = data?.unread ?? 0;
-  // // add notification count in context
-  // useEffect(() => {
-  //   setNotificationCount(unreadCount);
-  // }, [unreadCount]);
-
-  if (!user) {
-    return (
-      <div className="w-full min-h-screen flex items-center justify-center bg-black text-white">
-        <p className="text-lg">Please sign in to view your notifications.</p>
-      </div>
-    );
-  }
-
   const filtered =
     tab === "all" ? notifications : notifications.filter((n) => n.type === tab);
 
-  const handleNotificationClick = (notif: AppNotification) => {
-    switch (notif.type) {
-      case "like":
-      case "comment":
-        if (notif.post_id) router.push(`/posts/${notif.post_id}`);
-        break;
-      case "follow":
-        router.push(`/OuherProfile/${notif.sender_id}`);
-        break;
-      case "message":
-        router.push(`/Messages`);
-        break;
-    }
-  };
-
   return (
-    <div className="w-full flex justify-center">
-      <div className="w-full md:w-[95%] lg:w-[90%] relative bg-black text-white">
-        <div className="flex gap-4">
-          {/* Left */}
-          <div className="hidden md:block md:w-[30%] lg:w-[20%]">
-            <div className="fixed top-0 h-screen md:w-[25%] lg:w-[16%]">
-              <LeftSection />
-            </div>
-          </div>
+    <>
+      <PageHeader title="Notifications">
+        {(data?.unread ?? 0) > 0 && (
+          <button onClick={() => markAllAsRead()} className="btn btn-quiet">
+            {t("Mark all as read")}
+          </button>
+        )}
+      </PageHeader>
+      <Tabs tabs={tabs} active={tab} onChange={setTab} />
 
-          {/* Main */}
-          <div className="w-full md:w-[70%] lg:w-[60%] mt-22 md:mt-10">
-            <div className="mx-3 md:mx-0 bg-[#0f0f10] border border-gray-800 rounded-3xl p-5 shadow-sm">
-              <div className="flex flex-col gap-5">
-                {/* Header */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h1 className="text-2xl font-bold flex items-center gap-2">
-                      Notifications
-                      {notificationCount > 0 && (
-                        <span className="bg-red-500 text-white text-xs font-bold rounded-full px-2 py-0.5">
-                          {notificationCount}
-                        </span>
-                      )}
-                    </h1>
-                    <p className="text-gray-400 text-sm mt-1">
-                      Follow updates of your interactions in one place
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 text-sm text-gray-400">
-                    <span className="bg-[#1b1b1f] px-3 py-2 rounded-full">
-                      {filtered.length} Notifications
-                    </span>
-                    <span className="bg-[#1b1b1f] px-3 py-2 rounded-full capitalize">
-                      {tabs.find((item) => item.key === tab)?.label}
-                    </span>
-                    {notificationCount > 0 && (
-                      <button
-                        onClick={() => markAllAsRead()}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-full transition"
-                      >
-                        Mark all as read
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Tabs */}
-                <div className="flex flex-wrap gap-3">
-                  {tabs.map((item) => (
-                    <button
-                      key={item.key}
-                      onClick={() => setTab(item.key)}
-                      className={`px-4 py-2 rounded-full text-sm transition ${
-                        tab === item.key
-                          ? "bg-blue-600 text-white"
-                          : "bg-[#1a1a1b] text-gray-300 hover:bg-[#2a2a2c]"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Loading skeleton */}
-                {isLoading && (
-                  <div className="flex flex-col gap-3">
-                    {[...Array(3)].map((_, i) => (
-                      <div
-                        key={i}
-                        className="h-16 rounded-3xl bg-[#1a1a1b] animate-pulse"
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {/* Notifications List */}
-                {!isLoading && (
-                  <div className="flex flex-col gap-3 pb-24">
-                    {filtered.length === 0 ? (
-                      <div className="rounded-3xl border border-dashed border-gray-700 bg-[#151518] p-6 text-center text-gray-400">
-                        There are no notifications in this section at the
-                        moment.
-                      </div>
-                    ) : (
-                      filtered.map((notif) => (
-                        <div
-                          key={notif.id}
-                          className={`flex flex-col gap-4 rounded-3xl border p-4 transition ${
-                            notif.is_read
-                              ? "border-gray-800 bg-[#111116]"
-                              : "border-blue-500 bg-[#151518]"
-                          } hover:bg-[#1c1c1f]`}
-                        >
-                          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex items-center gap-3 w-full">
-                              {/* Avatar */}
-                              <div className="relative h-12 w-12 rounded-full overflow-hidden bg-gray-700 shrink-0">
-                                {notif.sender_image ? (
-                                  <Image
-                                    src={notif.sender_image}
-                                    alt={notif.sender_name ?? "Sender"}
-                                    fill
-                                    className="object-cover"
-                                  />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg bg-blue-600">
-                                    {notif.sender_name?.[0]?.toUpperCase() ??
-                                      "S"}
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Message + Time + Delete */}
-                              <div className="w-full flex justify-between items-center">
-                                <div
-                                  className="cursor-pointer"
-                                  onClick={() => handleNotificationClick(notif)}
-                                >
-                                  <p className="text-sm text-gray-100">
-                                    {getMessage(
-                                      notif.type,
-                                      notif.sender_name ?? "Someone",
-                                    )}
-                                  </p>
-                                  <span className="text-xs text-gray-500">
-                                    {formatDistanceToNow(
-                                      new Date(notif.created_at),
-                                      {
-                                        addSuffix: true,
-                                      },
-                                    )}
-                                  </span>
-                                </div>
-
-                                <X
-                                  onClick={() => removeNotification(notif.id)}
-                                  size={20}
-                                  className="cursor-pointer hover:text-red-500 shrink-0"
-                                />
-                              </div>
-                            </div>
-
-                            {notif.type === "follow" && (
-                              <button className="rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition">
-                                Follow
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Right */}
-          <div className="w-[20%] hidden lg:block">
-            <div className="fixed top-0 w-[20%]">
-              <RighteSection />
-            </div>
-          </div>
+      {isLoading ? (
+        <div className="flex flex-col gap-3">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="skeleton h-18 rounded-2xl" />
+          ))}
         </div>
-      </div>
-    </div>
+      ) : filtered.length === 0 ? (
+        <div className="card">
+          <EmptyState
+            icon={Bell}
+            title="Nothing here yet"
+            hint="Likes, comments and new followers will show up here."
+          />
+        </div>
+      ) : (
+        <ul className="card divide-y divide-line overflow-hidden">
+          {filtered.map((notif) => {
+            const kind = kinds[notif.type];
+            if (!kind) return null;
+            const Icon = kind.icon;
+            return (
+              <li
+                key={notif.id}
+                className={`flex items-center gap-2 pe-2 transition-colors hover:bg-raised sm:pe-3 ${
+                  notif.is_read ? "" : "bg-brand/12"
+                }`}
+              >
+                <Link
+                  href={linkFor(notif)}
+                  className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-3 focus-visible:-outline-offset-2 sm:ps-4"
+                >
+                  <span className="relative shrink-0">
+                    <Avatar
+                      src={notif.sender_image}
+                      name={notif.sender_name}
+                      size={46}
+                    />
+                    <span
+                      className={`absolute -end-1 -bottom-1 flex size-5.5 items-center justify-center rounded-full border-2 border-surface text-white ${kind.tint}`}
+                    >
+                      <Icon size={11} strokeWidth={2.75} />
+                    </span>
+                  </span>
+                  <span className="min-w-0 text-[15px]">
+                    <bdi className="font-semibold">
+                      {notif.sender_name ?? t("Someone")}
+                    </bdi>{" "}
+                    {t(kind.text)}
+                    <span className="block text-xs text-mute">
+                      {timeAgo(notif.created_at, lang)}
+                      {!notif.is_read && (
+                        <span className="font-semibold text-sky"> · {t("New")}</span>
+                      )}
+                    </span>
+                  </span>
+                </Link>
+
+                {notif.type === "follow" && (
+                  <FollowButton
+                    userId={Number(notif.sender_id)}
+                    className="min-h-8 px-3 text-xs"
+                  />
+                )}
+                <button
+                  onClick={() => removeNotification(notif.id)}
+                  aria-label={t("Delete notification")}
+                  title={t("Delete notification")}
+                  className="icon-btn"
+                >
+                  <X size={17} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
   );
 }

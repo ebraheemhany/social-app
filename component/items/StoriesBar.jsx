@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import Image from "next/image";
+import { Plus } from "lucide-react";
 import { useGetStories, useCreateStory } from "@/Query/useStories";
 import AddStoryModal from "./AddStoryModal";
 import StoryViewer from "./StoryViewer";
+import Avatar from "./Avatar";
+import { useI18n } from "@/context/LangContext";
 import { useUser } from "@/context/UserContext";
 
 export default function StoriesBar() {
@@ -14,6 +16,7 @@ export default function StoriesBar() {
   const { mutate: createStory, isPending: isAdding } = useCreateStory();
   const { data: groupedStories, isPending, error } = useGetStories();
   const { user } = useUser();
+  const { t } = useI18n();
 
   const handleView = (index) => {
     setViewerIndex(index);
@@ -26,99 +29,72 @@ export default function StoriesBar() {
     createStory(formData, { onSuccess: () => setShowModal(false) });
   };
 
-  if (isPending) {
-    return (
-      <div className="w-[97%] mx-auto rounded-2xl bg-[#1E1E22] flex items-center gap-5 px-3 py-3 sm:rounded-2xl border border-gray-700">
-        {[...Array(6)].map((_, i) => (
-          <div key={i} className="flex flex-col items-center gap-1">
-            <div className="w-[38px] h-[38px] sm:w-[58px] sm:h-[58px] rounded-full bg-[#2a2a3e] animate-pulse" />
-            <div className="w-10 h-2 rounded bg-[#2a2a3e] animate-pulse" />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="w-full bg-[#1E1E22] flex items-center justify-center px-3 py-4 sm:rounded-2xl border border-gray-700">
-        <span className="text-red-400 text-sm">Failed to load stories</span>
-      </div>
-    );
-  }
+  const item = "flex w-[74px] shrink-0 flex-col items-center gap-1.5";
 
   return (
     <>
-      <div
-        className="w-[97%] mx-auto rounded-2xl py-2  bg-[#1E1E22] flex items-center gap-5 px-3  
-       font-sans overflow-x-auto sm:rounded-2xl border border-gray-700 custom-scroll"
+      <section
+        aria-label={t("Stories")}
+        className="card no-scrollbar flex gap-2 overflow-x-auto p-3"
       >
-        {/* Your Story */}
-        <div
-          className="flex flex-col items-center gap-1 cursor-pointer shrink-0 "
-          onClick={() => setShowModal(true)}
-        >
-          <div className="w-[48px] h-[48px] sm:w-[58px] sm:h-[58px] rounded-full border-2 border-[#555] bg-[#2a2a3e] flex items-center justify-center overflow-hidden relative">
-            {user?.profile_image && (
-              <Image
-                src={user.profile_image}
-                alt="avatar"
-                fill
-                className="object-cover rounded-full"
-              />
-            )}
-            <div className="absolute bottom-0 right-1 w-[18px] h-[18px] bg-blue-500 rounded-full border-2 border-[#1E1E22] flex items-center justify-center">
-              <span className="text-white text-[10px] font-bold leading-none">
-                +
-              </span>
-            </div>
-          </div>
-        </div>
+        <button onClick={() => setShowModal(true)} className={item}>
+          <span className="relative p-1">
+            <Avatar src={user?.profile_image} name={user?.username} size={58} />
+            <span className="absolute end-0 bottom-0 flex size-6 items-center justify-center rounded-full border-2 border-surface bg-brand text-white">
+              <Plus size={14} strokeWidth={3} />
+            </span>
+          </span>
+          <span className="w-full truncate text-xs font-semibold">
+            {t("Add story")}
+          </span>
+        </button>
 
-        {/* Stories */}
+        {isPending &&
+          [...Array(5)].map((_, i) => (
+            <div key={i} className={item} aria-hidden="true">
+              <div className="skeleton m-1 size-[58px] rounded-full" />
+              <div className="skeleton h-3 w-12" />
+            </div>
+          ))}
+
+        {error && (
+          <p className="self-center px-3 text-sm text-mute">
+            {t("Stories didn't load. Refresh to try again.")}
+          </p>
+        )}
+
         {groupedStories?.map((group, index) => {
           const allViewed =
             viewed[group.user_id] || group.stories.every((s) => s.is_viewed);
+          const label = t("{name}'s story", { name: group.username });
 
           return (
-            <div
+            <button
               key={group.user_id}
-              className="flex flex-col items-center gap-1 cursor-pointer shrink-0 sm:mt-6  "
               onClick={() => handleView(index)}
+              aria-label={allViewed ? label : `${label}, ${t("new")}`}
+              className={item}
             >
-              <div
-                className="flex items-center justify-center  rounded-full transition-transform duration-150 hover:scale-110 mt-4 sm:mt-0 "
-                style={{
-                  background: allViewed
-                    ? "linear-gradient(135deg, #555, #888)"
-                    : "linear-gradient(135deg, #E8733A, #E8733Acc)",
-                }}
+              <span
+                className={`flex rounded-full border-[2.5px] p-[1.5px] ${
+                  allViewed ? "border-line" : "border-brand"
+                }`}
               >
-                <div
-                  className="w-[48px] h-[48px] sm:w-[58px] sm:h-[58px] rounded-full border-[3px] border-[#1a1a2e]   
-                flex items-center justify-center bg-[#2a2a3e] overflow-hidden relative "
-                >
-                  {group.profile_image ? (
-                    <Image
-                      src={group.profile_image}
-                      alt="avatar"
-                      fill
-                      className="object-cover rounded-full"
-                    />
-                  ) : (
-                    <span className="text-white font-bold text-[18px] sm:text-[20px]">
-                      {group.username?.[0]?.toUpperCase()}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <span className="text-[#ccc] text-[11px] text-center max-w-[60px] truncate">
-                {group.username}
+                <Avatar
+                  src={group.profile_image}
+                  name={group.username}
+                  size={58}
+                />
               </span>
-            </div>
+              <bdi
+                className={`w-full truncate text-xs ${allViewed ? "text-mute" : "font-semibold"}`}
+              >
+                {group.username}
+              </bdi>
+            </button>
           );
         })}
-      </div>
+      </section>
 
       {showModal && (
         <AddStoryModal
@@ -135,8 +111,8 @@ export default function StoriesBar() {
           <StoryViewer
             stories={groupedStories[viewerIndex].stories}
             ownerUserId={groupedStories[viewerIndex].user_id}
-            ownerUsername={groupedStories[viewerIndex].username} // ✅
-            ownerProfileImage={groupedStories[viewerIndex].profile_image} // ✅
+            ownerUsername={groupedStories[viewerIndex].username}
+            ownerProfileImage={groupedStories[viewerIndex].profile_image}
             startIndex={0}
             onClose={() => setViewerIndex(null)}
           />

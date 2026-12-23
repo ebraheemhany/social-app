@@ -5,6 +5,7 @@ import { authApi } from "@/services/auth.service";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18n";
 
 // login
 export const useLogin = () => {
@@ -28,13 +29,13 @@ export const useLogin = () => {
         path: "/",
       });
       localStorage.setItem("refreshToken", data.refreshToken);
-      toast.success("login Successfully");
+      toast.success(tr("Signed in"));
       setTimeout(() => {
         window.location.href = "/";
       }, 100);
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "login failed");
+      toast.error(tr(err.response?.data?.message || "Sign in failed. Try again."));
     },
   });
 };
@@ -46,11 +47,11 @@ export const useRegister = () => {
   return useMutation({
     mutationFn: authApi.register,
     onSuccess: () => {
-      toast.success("User registered successfully");
+      toast.success(tr("Account created. Sign in to continue."));
       router.push("/sign-in");
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Registration failed");
+      toast.error(tr(err.response?.data?.message || "Your account wasn't created. Try again."));
     },
   });
 };
@@ -63,7 +64,7 @@ export const useLogout = () => {
     mutationFn: authApi.logout,
     onSuccess: () => {
       Cookies.remove("accessToken");
-      toast.success("Logout Successfuly");
+      toast.success(tr("Logged out"));
       router.push("/sign-in");
       localStorage.removeItem("refreshToken");
       Cookies.remove("isLoggedIn");

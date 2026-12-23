@@ -1,9 +1,11 @@
 "use client";
+import { useI18n } from "@/context/LangContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema, SignInData } from "@/Schema/Schema";
 import Input from "@/component/items/Input";
-import { Mail, ShieldAlert } from "lucide-react";
+import GoogleButton from "@/component/items/GoogleButton";
+import { LockKeyhole, Mail } from "lucide-react";
 
 import Link from "next/link";
 import { useLogin } from "@/Query/useAuth";
@@ -12,6 +14,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Cookies from "js-cookie";
 
 const SignInForm = () => {
+  const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { mutate, isPending } = useLogin();
@@ -56,19 +59,14 @@ const SignInForm = () => {
     }
   }, []);
 
-  const handleGoogleLogin = () => {
-    window.location.href =
-      "https://back-app-production-5999.up.railway.app/api/auth/google";
-  };
-
   return (
-    <div className="w-full">
+    <>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           name="email"
           type="email"
           placeholder="Email"
-          icon={<Mail className="w-5 h-5 text-gray-400" />}
+          icon={<Mail />}
           register={register}
           error={errors.email}
         />
@@ -76,44 +74,37 @@ const SignInForm = () => {
           name="password"
           type="password"
           placeholder="Password"
-          icon={<ShieldAlert className="w-5 h-5 text-gray-400" />}
+          icon={<LockKeyhole />}
           register={register}
           error={errors.password}
         />
-        <div className="flex items-center justify-center">
-          <button
-            type="submit"
-            className="bg-blue-800 text-white py-2 rounded-xl w-full cursor-pointer"
-            disabled={isPending}
-          >
-            Sign In
-          </button>
-        </div>
+        <Link
+          href="/forget-password"
+          className="block w-fit text-sm text-sky hover:underline"
+        >
+          {t("Forgot your password?")}
+        </Link>
+        <button
+          type="submit"
+          className="btn btn-primary min-h-12 w-full text-base"
+          disabled={isPending}
+        >
+          {isPending ? t("Signing in...") : t("Sign in")}
+        </button>
       </form>
 
-      <button
-        onClick={handleGoogleLogin}
-        className="w-full mt-4 active:scale-[0.98] hover:underline text-white font-bold cursor-pointer text-base"
-      >
-        Continue with Google
-      </button>
+      <GoogleButton />
 
-      <Link
-        href="/forget-password"
-        className="text-blue-500 text-[12px] hover:underline w-full block text-center"
-      >
-        Forgot Password?
-      </Link>
-
-      <div className="mt-6 -mx-8 bg-[#e8e6f0] rounded-t-3xl py-4 text-center">
+      <p className="mt-8 text-center text-sm text-mute">
+        {t("New here?")}{" "}
         <Link
           href="/sign-up"
-          className="text-[#3b3270] font-semibold text-base hover:text-[#6d28d9] transition"
+          className="font-semibold text-sky hover:underline"
         >
-          Sign Up
+          {t("Create an account")}
         </Link>
-      </div>
-    </div>
+      </p>
+    </>
   );
 };
 

@@ -1,17 +1,9 @@
-import Header from "@/component/items/Header";
-import BottomNav from "@/component/items/NaveBar";
+import AppShell from "@/component/layout/AppShell";
 
 export default function MainLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  console.log("MainLayout rendered"); // ← أضف ده
-  return (
-    <>
-      <Header />
-      {children}
-      <BottomNav />
-    </>
-  );
+  return <AppShell>{children}</AppShell>;
 }

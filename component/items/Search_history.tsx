@@ -1,61 +1,55 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { X } from "lucide-react";
-const Search_history = () => {
-  const [history, setHistory] = useState([]);
+import { useI18n } from "@/context/LangContext";
+import { Clock, X } from "lucide-react";
+import {
+  clearSearches,
+  removeSearch,
+  useSearchHistory,
+} from "@/lib/searchHistory";
 
-  useEffect(() => {
-    // 1. استخدام JSON (بحروف كبيرة)
-    // 2. القيمة الافتراضية تكون "[]" كنص
-    const savedHistory = localStorage.getItem("search_history");
-    if (savedHistory) {
-      setHistory(JSON.parse(savedHistory));
-    }
-  }, []);
-
-  // function to remove one item from history
-  const removeHistoryItem = (index: number) => {
-    const newHistory = [...history];
-    newHistory.splice(index, 1);
-    setHistory(newHistory);
-    localStorage.setItem("search_history", JSON.stringify(newHistory));
-  };
-
-  // function to clear all history
-  const clearHistory = () => {
-    setHistory([]);
-    localStorage.removeItem("search_history");
-  };
+const Search_history = ({ onSelect }: { onSelect: (term: string) => void }) => {
+  const { t } = useI18n();
+  const history = useSearchHistory();
+  if (history.length === 0) return null;
 
   return (
-    <div className="mb-5">
-      {history.length > 0 && (
-        <div className="flex items-center justify-between mx-2">
-          <p className="text-xs text-gray-500 mb-3">Search History</p>
-          <div onClick={clearHistory}>
-            <p className=" text-gray-400 hover:text-white cursor-pointer">
-              Clear All
-            </p>
-          </div>
-        </div>
-      )}
-      {history.map((item, index) => (
-        <div
-          key={index}
-          className="flex items-center justify-between py-2 border-b border-gray-700 mx-2"
+    <section className="mb-8">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="font-semibold">{t("Recent searches")}</h2>
+        <button
+          onClick={clearSearches}
+          className="text-sm text-mute hover:text-ink"
         >
-          <span className="text-gray-400 text-sm">{index + 1}</span>
-          <p className="flex-1 mx-3 text-white text-sm">{item}</p>
-          <div>
-            <X
-              className="w-4 h-4 text-gray-400 hover:text-white cursor-pointer"
-              onClick={() => removeHistoryItem(index)}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
+          {t("Clear all")}
+        </button>
+      </div>
+      <ul className="flex flex-wrap gap-2">
+        {history.map((item) => (
+          <li
+            key={item}
+            className="flex max-w-full items-center rounded-xl border border-line bg-surface text-sm"
+          >
+            <button
+              onClick={() => onSelect(item)}
+              className="flex min-w-0 items-center gap-2 py-2 ps-3 hover:text-sky"
+            >
+              <Clock size={14} className="shrink-0 text-faint" />
+              <span dir="auto" className="truncate">
+                {item}
+              </span>
+            </button>
+            <button
+              onClick={() => removeSearch(item)}
+              aria-label={t("Remove {name}", { name: item })}
+              className="p-2 text-faint hover:text-ink"
+            >
+              <X size={14} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 };
 

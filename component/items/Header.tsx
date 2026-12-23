@@ -1,203 +1,196 @@
-// "use client";
-
-// import { LogOut } from "lucide-react";
-// import Image from "next/image";
-// import Link from "next/link";
-// import { useUser } from "@/context/UserContext";
-// import { useLogout } from "@/Query/useAuth";
-// export default function Header() {
-//   const { user } = useUser();
-//   const { mutate: logout, isPending } = useLogout();
-//   const logoutFun = () => {
-//     logout();
-//   };
-//   return (
-//     <nav className="md:hidden fixed top-0 left-0 right-0 flex items-center justify-between px-4 py-3 bg-[#0f1117] text-white z-50">
-//       {/* الجزء الأيسر: اللوجو */}
-//       <Link href="/">
-//         <div className="">
-//           <Image
-//             src="/icon/logo.svg"
-//             alt="logo"
-//             width={150}
-//             height={100}
-//             priority
-//             loading="eager"
-//           />
-//         </div>
-//       </Link>
-
-//       {/* profile icon */}
-//       <div className="flex items-center gap-2">
-//         <Link href="/ProfilePage">
-//           <div className="ml-1 relative w-10 h-10 rounded-full bg-blue-700 flex items-center justify-center text-white  text-xs cursor-pointer shadow-sm">
-//             {user?.profile_image ? (
-//               <Image
-//                 src={user.profile_image}
-//                 alt="Profile"
-//                 width={36}
-//                 height={36}
-//                 className="rounded-full"
-//                 sizes="36px"
-//               />
-//             ) : (
-//               <p>{user?.username?.charAt(1)}</p>
-//             )}
-//           </div>
-//         </Link>
-//         <div
-//           className="cursor-pointer text-gray-500 hover:text-gray-300"
-//           onClick={() => logout()}
-//         >
-//           <LogOut />
-//         </div>
-//       </div>
-//     </nav>
-//   );
-// }
-
 "use client";
 
 import { useState } from "react";
-import {
-  LogOut,
-  Bookmark,
-  X,
-  Menu,
-  Users,
-  MessageCircle,
-  BellRing,
-} from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { DropdownMenu } from "radix-ui";
+import {
+  Bell,
+  Bookmark,
+  ChevronDown,
+  Languages,
+  LogOut,
+  MessageCircle,
+  Search,
+  UserRound,
+} from "lucide-react";
+import Avatar from "./Avatar";
+import CountBadge from "./CountBadge";
+import Logo from "@/component/layout/Logo";
+import { topItems } from "@/component/layout/navItems";
+import { useI18n } from "@/context/LangContext";
 import { useUser } from "@/context/UserContext";
 import { useLogout } from "@/Query/useAuth";
+import { addSearch } from "@/lib/searchHistory";
+
+const menuItem =
+  "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium outline-none data-highlighted:bg-raised";
 
 export default function Header() {
-  const { user } = useUser();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, messageCount, notificationCount } = useUser();
   const { mutate: logout } = useLogout();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { t, lang, dir, setLang } = useI18n();
+  const [query, setQuery] = useState("");
+
+  const alerts = [
+    {
+      href: "/Messages",
+      label: "Messages",
+      icon: MessageCircle,
+      count: messageCount,
+      className: "",
+    },
+    {
+      href: "/Notifications",
+      label: "Notifications",
+      icon: Bell,
+      count: notificationCount,
+      className: "hidden md:flex", // phones have it in the bottom bar
+    },
+  ];
 
   return (
-    <>
-      <nav className="md:hidden fixed top-0 left-0 right-0 flex items-center justify-between px-4 py-3 bg-[#0f1117] text-white z-50">
-        <Link href="/">
-          <Image
-            src="/icon/logo.svg"
-            alt="logo"
-            width={150}
-            height={100}
-            priority
-            loading="eager"
-          />
-        </Link>
-
-        <button
-          onClick={() => setMenuOpen(true)}
-          className="text-gray-400 hover:text-white transition"
-        >
-          <Menu className="w-6 h-6" />
-        </button>
-      </nav>
-
-      {/* Overlay */}
-      {menuOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-50 md:hidden"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-
-      {/* Drawer */}
-      <div
-        className={`fixed top-0 right-0 h-full w-64 bg-[#0f1117] z-50 md:hidden transform transition-transform duration-300 ${
-          menuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        {/* Close Button */}
-        <div className="flex justify-end p-4">
-          <button
-            onClick={() => setMenuOpen(false)}
-            className="text-gray-400 hover:text-white transition"
-          >
-            <X className="w-6 h-6" />
-          </button>
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+      <div className="mx-auto flex h-15 max-w-[1200px] items-center gap-3 px-3 sm:px-5">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <Link href="/" aria-label={t("Yalla Book")}>
+            <Logo />
+          </Link>
+          {/* Explore has its own live search */}
+          {pathname !== "/explore" && (
+            <form
+              role="search"
+              className="relative hidden max-w-60 min-w-0 flex-1 lg:block"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const term = query.trim();
+                if (!term) return;
+                addSearch(term);
+                setQuery("");
+                router.push(`/explore?q=${encodeURIComponent(term)}`);
+              }}
+            >
+              <Search
+                size={17}
+                className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-faint"
+              />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("Search")}
+                aria-label={t("Search people and posts")}
+                className="field h-10 border-transparent bg-raised py-0 ps-9.5 pe-3 text-sm"
+              />
+            </form>
+          )}
         </div>
 
-        {/* Profile */}
-        <Link href="/ProfilePage" onClick={() => setMenuOpen(false)}>
-          <div className="flex flex-col items-center gap-3 px-5 py-4 border-b border-gray-800 hover:bg-[#1a1a1b] transition">
-            <div className="relative w-18 h-18 rounded-full bg-blue-700 flex items-center justify-center shrink-0 overflow-hidden">
-              {user?.profile_image ? (
-                <Image
-                  src={user.profile_image}
-                  alt="Profile"
-                  fill
-                  className="rounded-full object-cover"
-                  sizes="48px"
-                />
-              ) : (
-                <p className="text-white font-bold text-lg">
-                  {user?.username?.charAt(0).toUpperCase()}
-                </p>
-              )}
-            </div>
-            <div className="min-w-0 text-center">
-              <p className="text-white font-semibold truncate">
-                {user?.username}
-              </p>
-              <p className="text-gray-400 text-xs truncate">{user?.email}</p>
-            </div>
-          </div>
-        </Link>
+        <nav aria-label={t("Main")} className="hidden h-full md:flex">
+          {topItems.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-full items-center gap-2 border-b-[3px] px-4 pt-[3px] text-sm font-semibold transition-colors focus-visible:-outline-offset-2 ${
+                  active
+                    ? "border-brand text-brand"
+                    : "border-transparent text-mute hover:bg-raised hover:text-ink"
+                }`}
+              >
+                <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+                {t(label)}
+              </Link>
+            );
+          })}
+        </nav>
 
-        {/* Menu Items */}
-        <div className="flex flex-col mt-2">
-          <Link
-            href="/saved"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-3 px-5 py-4 text-gray-400 hover:text-white hover:bg-[#1a1a1b] transition"
-          >
-            <Bookmark className="w-5 h-5" />
-            <span>Saved Posts</span>
-          </Link>
-          <Link
-            href="/frinds"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-3 px-5 py-4 text-gray-400 hover:text-white hover:bg-[#1a1a1b] transition"
-          >
-            <Users className="w-5 h-5" />
-            <span>Frinds</span>
-          </Link>
-          <Link
-            href="/Messages"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-3 px-5 py-4 text-gray-400 hover:text-white hover:bg-[#1a1a1b] transition"
-          >
-            <MessageCircle className="w-5 h-5" />
-            <span>Messages</span>
-          </Link>
-          <Link
-            href="/Notifications"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-3 px-5 py-4 text-gray-400 hover:text-white hover:bg-[#1a1a1b] transition"
-          >
-            <BellRing className="w-5 h-5" />
-            <span>Notifications</span>
-          </Link>
+        <div className="flex flex-1 items-center justify-end gap-2">
+          {alerts.map(({ href, label, icon: Icon, count, className }) => (
+            <Link
+              key={href}
+              href={href}
+              title={t(label)}
+              aria-label={
+                count > 0
+                  ? `${t(label)}, ${t("{n} unread", { n: count })}`
+                  : t(label)
+              }
+              aria-current={pathname === href ? "page" : undefined}
+              className={`relative flex size-10 items-center justify-center rounded-full transition-colors ${
+                pathname === href
+                  ? "bg-brand/12 text-brand"
+                  : "bg-raised text-ink hover:bg-line"
+              } ${className}`}
+            >
+              <Icon size={20} />
+              <CountBadge
+                count={count}
+                className="absolute -end-1 -top-1 box-content border-2 border-surface"
+              />
+            </Link>
+          ))}
 
-          <button
-            onClick={() => {
-              logout();
-              setMenuOpen(false);
-            }}
-            className="flex items-center gap-3 px-5 py-4 text-red-400 hover:text-red-300 hover:bg-[#1a1a1b] transition w-full text-left"
-          >
-            <LogOut className="w-5 h-5" />
-            <span>Logout</span>
-          </button>
+          <DropdownMenu.Root dir={dir}>
+            <DropdownMenu.Trigger
+              aria-label={t("Account menu")}
+              className="flex items-center gap-1 rounded-full text-mute"
+            >
+              <Avatar
+                src={user?.profile_image}
+                name={user?.username}
+                size={40}
+              />
+              <ChevronDown size={16} className="hidden sm:block" />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                sideOffset={8}
+                className="z-50 w-64 rounded-xl border border-line bg-surface p-2 shadow-lg"
+              >
+                <DropdownMenu.Item asChild>
+                  <Link href="/ProfilePage" className={menuItem}>
+                    <UserRound size={19} className="text-mute" />
+                    <span className="min-w-0">
+                      <bdi className="block truncate font-bold">
+                        {user?.username}
+                      </bdi>
+                      <span className="block text-xs font-normal text-mute">
+                        {t("View profile")}
+                      </span>
+                    </span>
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-line" />
+                <DropdownMenu.Item asChild>
+                  <Link href="/saved" className={menuItem}>
+                    <Bookmark size={19} className="text-mute" /> {t("Saved")}
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => setLang(lang === "ar" ? "en" : "ar")}
+                  className={menuItem}
+                >
+                  <Languages size={19} className="text-mute" />
+                  {lang === "ar" ? "English" : "العربية"}
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-line" />
+                <DropdownMenu.Item
+                  onSelect={() => logout()}
+                  className={menuItem}
+                >
+                  <LogOut size={19} className="text-mute rtl:rotate-180" />
+                  {t("Log out")}
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         </div>
       </div>
-    </>
+    </header>
   );
 }

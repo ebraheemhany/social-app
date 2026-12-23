@@ -1,118 +1,125 @@
 "use client";
+import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { Bookmark, MessageCircle } from "lucide-react";
+import Avatar from "./Avatar";
 import LikesCompo from "./LikesCompo";
 import CommentCompo from "./CommentCompo";
-import Link from "next/link";
-import { useToggleSavePost } from "@/Query/useSavedPosts";
-import { Bookmark } from "lucide-react";
+import { useGetSavedPosts, useToggleSavePost } from "@/Query/useSavedPosts";
+import { timeAgo } from "@/lib/time";
+import { useI18n } from "@/context/LangContext";
+import { textDir } from "@/lib/textDir";
 
-const reactions = ["❤️", "😮", "😂"];
-
-export default function CommentSection({ post }) {
+export default function CommentSection({ post, defaultOpen = false }) {
+  const { t, lang, count } = useI18n();
+  const [open, setOpen] = useState(defaultOpen);
   const { mutate: toggleSave, isPending: isSaving } = useToggleSavePost();
+  const { data: savedPosts = [] } = useGetSavedPosts();
 
   if (!post) {
     return null;
   }
 
-  const likesCount = post.likes_count ?? 0;
-  const commentsCount = post.comments_count ?? 0;
+  const isSaved = savedPosts.some((p) => p.id === post.id);
+  const commentsCount = Number(post.comments_count ?? 0);
 
-  const getInitials = (username) => username?.charAt(0).toUpperCase() ?? "?";
+  const likesCount = Number(post.likes_count ?? 0);
+  // Name and text follow the post's own language; the buttons follow the interface
+  const direction = textDir(post.content, post.username);
 
   return (
-    <div className="w-[97%] mx-auto mb-8 rounded-2xl bg-[#1E1E22] border border-gray-500 overflow-hidden my-4">
-      <div className="px-5 pt-4 pb-3">
-        {/* Header */}
-        <Link href={`/OuherProfile/${post.user_id}`}>
-          <div className="flex items-center gap-2.5 mb-3">
-            {post.profile_image ? (
-              <div className="relative w-10 h-10 shrink-0">
-                <Image
-                  src={post.profile_image}
-                  alt="avatar"
-                  fill
-                  className="rounded-full object-cover"
-                />
-              </div>
-            ) : (
-              <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-medium shrink-0">
-                {getInitials(post.username)}
-              </div>
-            )}
-            <div>
-              <p className="text-sm font-medium text-white">{post.username}</p>
-              <span className="text-xs text-gray-400">
-                {new Date(post.created_at).toLocaleDateString()}
-              </span>
-            </div>
-          </div>
+    <article className="card overflow-hidden">
+      <header dir={direction} className="flex items-center gap-3 px-4 pt-4 pb-3">
+        <Link href={`/OuherProfile/${post.user_id}`} aria-hidden tabIndex={-1}>
+          <Avatar src={post.profile_image} name={post.username} size={44} />
         </Link>
-
-        {post.media_url ? (
-          <>
-            <p className="text-sm text-gray-200 mb-3">{post.content}</p>
-            <div className="mb-3 relative w-full overflow-hidden rounded-xl aspect-4/5 bg-black">
-              {post.media_type === "image" && (
-                <Image
-                  src={post.media_url}
-                  alt="post"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 700px"
-                  className="object-contain"
-                />
-              )}
-              {post.media_type === "video" && (
-                <video
-                  src={post.media_url}
-                  controls
-                  className="w-full h-full object-contain"
-                />
-              )}
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-gray-200 mb-3">{post.content}</p>
-        )}
-
-        {/* Counts */}
-        <div className="flex items-center justify-between px-1 py-3">
-          <div className="flex items-center gap-2">
-            <div className="flex">
-              {reactions.map((r, i) => (
-                <span key={i} className="text-base">
-                  {r}
-                </span>
-              ))}
-            </div>
-            <span className="text-xs text-gray-400">
-              {likesCount} · {commentsCount} تعليق
-            </span>
-          </div>
-        </div>
-
-        <div className="border-t border-gray-700 -mx-5" />
-
-        {/* Actions */}
-        <div className="flex min-w-0 flex-wrap items-start gap-1 pt-2">
-          <LikesCompo
-            postId={post.id}
-            isLiked={post.is_liked}
-            likesCount={post.likes_count}
-          />
-          <CommentCompo postId={post.id} />
-
-          {/* ✅ Save Button */}
-          <button
-            onClick={() => toggleSave(post.id)}
-            disabled={isSaving}
-            className="order-2 ml-auto flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-gray-400 transition hover:bg-[#2a2a2e] hover:text-yellow-400 disabled:opacity-50 sm:px-3"
+        <div className="min-w-0">
+          <Link
+            href={`/OuherProfile/${post.user_id}`}
+            className="block truncate text-[15px] font-bold hover:underline"
           >
-            <Bookmark className="h-5 w-5" />
-            <span className="hidden text-xs sm:inline">Save</span>
-          </button>
+            <bdi>{post.username}</bdi>
+          </Link>
+          <Link
+            href={`/posts/${post.id}`}
+            title={new Date(post.created_at).toLocaleString(
+              lang === "ar" ? "ar-EG" : "en-US",
+            )}
+            className="text-[13px] text-faint hover:underline"
+          >
+            <bdi>{timeAgo(post.created_at, lang)}</bdi>
+          </Link>
         </div>
+      </header>
+
+      {post.content && (
+        <p
+          dir={direction}
+          className="px-4 pb-3 text-base leading-relaxed break-words whitespace-pre-wrap"
+        >
+          {post.content}
+        </p>
+      )}
+
+      {post.media_url && post.media_type === "image" && (
+        <Image
+          src={post.media_url}
+          alt={post.content || t("Photo")}
+          width={1200}
+          height={900}
+          sizes="(max-width: 768px) 100vw, 640px"
+          className="h-auto max-h-[680px] w-full bg-raised object-contain"
+        />
+      )}
+      {post.media_url && post.media_type === "video" && (
+        <video
+          src={post.media_url}
+          controls
+          preload="metadata"
+          className="max-h-[680px] w-full bg-black"
+        />
+      )}
+
+      {(likesCount > 0 || commentsCount > 0) && (
+        <div className="flex items-center justify-between px-4 pt-3 text-[13px] text-mute tabular-nums">
+          <span data-testid="likes">
+            {likesCount > 0 && count(likesCount, "like")}
+          </span>
+          {commentsCount > 0 && (
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className="hover:underline"
+            >
+              {count(commentsCount, "comment")}
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="mx-4 mt-3 grid grid-cols-3 gap-1 border-t border-line py-1">
+        <LikesCompo postId={post.id} isLiked={post.is_liked} />
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className={`btn min-h-10 px-2 hover:bg-raised ${open ? "text-brand" : "text-mute"}`}
+        >
+          <MessageCircle size={19} />
+          {t("Comment")}
+        </button>
+        <button
+          onClick={() => toggleSave(post.id)}
+          disabled={isSaving}
+          aria-pressed={isSaved}
+          aria-label={isSaved ? t("Remove from saved") : t("Save post")}
+          className={`btn min-h-10 px-2 hover:bg-raised ${isSaved ? "text-brand" : "text-mute"}`}
+        >
+          <Bookmark size={19} fill={isSaved ? "currentColor" : "none"} />
+          {t(isSaved ? "Saved " : "Save")}
+        </button>
       </div>
-    </div>
+
+      {open && <CommentCompo postId={post.id} />}
+    </article>
   );
 }

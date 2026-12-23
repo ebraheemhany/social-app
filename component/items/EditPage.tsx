@@ -1,14 +1,16 @@
 // component/items/EditPage.tsx
 "use client";
 
+import { useI18n } from "@/context/LangContext";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18n";
 import { useUpdateProfile } from "@/Query/useUpdateProfile";
-import Image from "next/image";
-import { X } from "lucide-react";
+import Avatar from "./Avatar";
+import Modal from "./Modal";
 import { useUser } from "@/context/UserContext";
 const editSchema = z.object({
   username: z.string().min(2).optional().or(z.literal("")),
@@ -25,6 +27,7 @@ type Props = {
 };
 
 export const EditPage = ({ state, onProfileUpdated }: Props) => {
+  const { t } = useI18n();
   const { user, setUser } = useUser();
   const [preview, setPreview] = useState<string | null>(
     user?.profile_image || null,
@@ -32,11 +35,9 @@ export const EditPage = ({ state, onProfileUpdated }: Props) => {
   const [file, setFile] = useState<File | null>(null);
   const { mutate: updateProfile, isPending } = useUpdateProfile();
 
-  console.log("user data  => ", user);
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<EditData>({
     resolver: zodResolver(editSchema),
@@ -72,98 +73,82 @@ export const EditPage = ({ state, onProfileUpdated }: Props) => {
           bio: updatedUser.bio,
           profile_image: updatedUser.profile_image,
         });
-        toast.success("Profile updated successfully");
+        toast.success(tr("Profile updated"));
         onProfileUpdated?.();
         state(false);
       },
       onError: (err: any) => {
-        toast.error(err.response?.data?.message || "Update failed");
+        toast.error(tr(err.response?.data?.message || "Your changes weren't saved. Try again."));
       },
     });
   };
 
+  const fields = [
+    { name: "username" as const, label: "Name", type: "text" },
+    { name: "email" as const, label: "Email", type: "email" },
+    { name: "bio" as const, label: "Bio", type: "textarea" },
+    {
+      name: "password" as const,
+      label: "New password (optional)",
+      type: "password",
+    },
+  ];
+
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-      <div className="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-6 w-full max-w-md relative">
-        {/* Close */}
-        <button
-          onClick={() => state(false)}
-          className="absolute top-4 right-4 text-gray-400 hover:text-white"
-        >
-          <X className="w-5 h-5" />
-        </button>
+    <Modal title="Edit profile" onClose={() => state(false)}>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div className="flex items-center gap-4">
+          <Avatar src={preview} name={user?.username} size={76} />
+          <label className="btn btn-quiet cursor-pointer focus-within:outline-2 focus-within:outline-sky">
+            {t("Change photo")}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="sr-only"
+            />
+          </label>
+        </div>
 
-        <h2 className="text-white text-xl font-bold mb-6">Edit Profile</h2>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Image Upload */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-700">
-              {preview ? (
-                <Image
-                  src={preview}
-                  alt="preview"
-                  width={80}
-                  height={80}
-                  className="object-cover w-full h-full"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
-                  Photo
-                </div>
-              )}
-            </div>
-            <label className="text-purple-400 text-sm cursor-pointer hover:text-purple-300">
-              Change Photo
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="hidden"
+        {fields.map(({ name, label, type }) => (
+          <label key={name} className="block">
+            <span className="mb-1.5 block text-sm font-medium text-mute">
+              {t(label)}
+            </span>
+            {type === "textarea" ? (
+              <textarea
+                {...register(name)}
+                dir="auto"
+                rows={3}
+                placeholder=" "
+                className="field resize-none"
               />
-            </label>
-          </div>
+            ) : (
+              <input
+                {...register(name)}
+                type={type}
+                placeholder=" "
+                dir="auto"
+                autoComplete={type === "password" ? "new-password" : undefined}
+                className="field"
+              />
+            )}
+            {errors[name] && (
+              <span className="mt-1.5 block text-sm text-coral">
+                {errors[name]?.message}
+              </span>
+            )}
+          </label>
+        ))}
 
-          {/* Username */}
-          <input
-            {...register("username")}
-            placeholder="Username"
-            className="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:outline-none focus:border-purple-500"
-          />
-
-          {/* Email */}
-          <input
-            {...register("email")}
-            type="email"
-            placeholder="Email"
-            className="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:outline-none focus:border-purple-500"
-          />
-
-          {/* Bio */}
-          <textarea
-            {...register("bio")}
-            placeholder="Bio"
-            rows={3}
-            className="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:outline-none focus:border-purple-500 resize-none"
-          />
-
-          {/* Password */}
-          <input
-            {...register("password")}
-            type="password"
-            placeholder="New Password (optional)"
-            className="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:outline-none focus:border-purple-500"
-          />
-
-          <button
-            type="submit"
-            disabled={isPending}
-            className="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-bold disabled:opacity-70"
-          >
-            {isPending ? "Saving..." : "Save Changes"}
-          </button>
-        </form>
-      </div>
-    </div>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="btn btn-primary min-h-11 w-full"
+        >
+          {isPending ? t("Saving...") : t("Save changes")}
+        </button>
+      </form>
+    </Modal>
   );
 };
