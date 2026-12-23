@@ -1,4 +1,5 @@
 "use client";
+import { storyBackground } from "@/lib/storyBackground";
 import { useI18n } from "@/context/LangContext";
 import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
@@ -151,9 +152,7 @@ export default function StoryViewer({
           <div
             className="flex h-full w-full items-center justify-center p-8"
             style={{
-              background:
-                currentStory.background_color ||
-                "linear-gradient(160deg,#0a72cc,#0b2f5c)",
+              background: storyBackground(currentStory.background_color),
             }}
           >
             <p

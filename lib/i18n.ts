@@ -38,6 +38,11 @@ const ar: Record<string, string> = {
   "Selected photo": "الصورة المختارة",
   "Remove media": "إزالة الملف",
   Upload: "الرفع",
+  "Your saved posts weren't updated. Try again.":
+    "لم يتم تحديث المحفوظات. حاول مرة أخرى.",
+  "Saved posts didn't load": "تعذر تحميل المحفوظات",
+  "Something went wrong on our side. Try again in a little while.":
+    "حدث خطأ من جانبنا. حاول مرة أخرى بعد قليل.",
   "Posts didn't load": "تعذر تحميل المنشورات",
   "Check your connection and try again.": "تحقق من الاتصال وحاول مرة أخرى.",
   "No posts yet": "لا توجد منشورات بعد",

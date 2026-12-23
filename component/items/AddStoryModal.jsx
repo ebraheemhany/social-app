@@ -1,4 +1,5 @@
 "use client";
+import { STORY_COLORS, storyBackground } from "@/lib/storyBackground";
 import { useI18n } from "@/context/LangContext";
 import { useState, useRef } from "react";
 import Image from "next/image";
@@ -11,19 +12,8 @@ export default function AddStoryModal({ onClose, onPost, isPosting }) {
   const [preview, setPreview] = useState(null);
   const [file, setFile] = useState(null);
   const [textContent, setTextContent] = useState("");
-  const [textBg, setTextBg] = useState(
-    "linear-gradient(160deg,#0a72cc,#0b2f5c)",
-  );
+  const [textBg, setTextBg] = useState(STORY_COLORS[0]);
   const fileRef = useRef();
-
-  const bgs = [
-    "linear-gradient(160deg,#0a72cc,#0b2f5c)",
-    "linear-gradient(160deg,#0f7a6c,#0a3a3f)",
-    "linear-gradient(160deg,#c2492f,#5c1f2b)",
-    "linear-gradient(160deg,#96406b,#3a1f4a)",
-    "linear-gradient(160deg,#8a5d10,#3f2712)",
-    "linear-gradient(160deg,#3b4a66,#121826)",
-  ];
 
   const handleFileChange = (e) => {
     const f = e.target.files[0];
@@ -136,7 +126,7 @@ export default function AddStoryModal({ onClose, onPost, isPosting }) {
         <>
           <div
             className="flex h-64 w-full flex-col justify-center rounded-xl p-5"
-            style={{ background: textBg }}
+            style={{ background: storyBackground(textBg) }}
           >
             <textarea
               autoFocus
@@ -150,7 +140,7 @@ export default function AddStoryModal({ onClose, onPost, isPosting }) {
             />
           </div>
           <div className="mt-4 flex items-center gap-2.5">
-            {bgs.map((bg, i) => (
+            {STORY_COLORS.map((bg, i) => (
               <button
                 key={bg}
                 onClick={() => setTextBg(bg)}
@@ -161,7 +151,7 @@ export default function AddStoryModal({ onClose, onPost, isPosting }) {
                     ? "ring-2 ring-white ring-offset-2 ring-offset-surface"
                     : ""
                 }`}
-                style={{ background: bg }}
+                style={{ background: storyBackground(bg) }}
               />
             ))}
             <span className="ms-auto text-xs text-faint tabular-nums">

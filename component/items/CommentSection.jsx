@@ -7,7 +7,7 @@ import Avatar from "./Avatar";
 import LikesCompo from "./LikesCompo";
 import CommentCompo from "./CommentCompo";
 import { useGetSavedPosts, useToggleSavePost } from "@/Query/useSavedPosts";
-import { timeAgo } from "@/lib/time";
+import { parseDate, timeAgo } from "@/lib/time";
 import { useI18n } from "@/context/LangContext";
 import { textDir } from "@/lib/textDir";
 
@@ -43,7 +43,7 @@ export default function CommentSection({ post, defaultOpen = false }) {
           </Link>
           <Link
             href={`/posts/${post.id}`}
-            title={new Date(post.created_at).toLocaleString(
+            title={parseDate(post.created_at).toLocaleString(
               lang === "ar" ? "ar-EG" : "en-US",
             )}
             className="text-[13px] text-faint hover:underline"

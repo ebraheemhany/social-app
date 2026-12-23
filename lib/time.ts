@@ -6,9 +6,14 @@ const units = {
   ar: { now: "الآن", m: " د", h: " س", d: " ي" },
 };
 
+/** Stories arrive as UTC without saying so ("2026-12-23T21:48:41.999"), which
+ *  the browser would read as local time. */
+export const parseDate = (value: string) =>
+  new Date(/T[\d:.]+$/.test(value) ? `${value}Z` : value);
+
 /** Compact relative time: "now", "5m", "3h", "2d", then a date. */
 export const timeAgo = (value: string, lang: Lang) => {
-  const date = new Date(value);
+  const date = parseDate(value);
   const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
   if (Number.isNaN(minutes)) return "";
   const u = units[lang];
@@ -27,7 +32,7 @@ export const timeAgo = (value: string, lang: Lang) => {
 };
 
 export const clockTime = (value: string, lang: Lang) =>
-  new Date(value).toLocaleTimeString(locales[lang], {
+  parseDate(value).toLocaleTimeString(locales[lang], {
     hour: "numeric",
     minute: "2-digit",
   });

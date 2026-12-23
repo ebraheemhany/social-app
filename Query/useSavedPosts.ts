@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import api from "@/lib/axios";
+import { tr } from "@/lib/i18n";
 
 export interface SavedPost {
   id: number;
@@ -31,6 +33,9 @@ export const useToggleSavePost = () => {
     mutationFn: async (postId: number) => {
       const { data } = await api.post(`/api/posts/${postId}/save`);
       return data as { saved: boolean };
+    },
+    onError: () => {
+      toast.error(tr("Your saved posts weren't updated. Try again."));
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: SAVED_POSTS_KEY });

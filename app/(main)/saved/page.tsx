@@ -13,7 +13,7 @@ import { useGetSavedPosts, useToggleSavePost } from "@/Query/useSavedPosts";
 
 export default function SavedPage() {
   const { t, count } = useI18n();
-  const { data: savedPosts = [], isLoading } = useGetSavedPosts();
+  const { data: savedPosts = [], isLoading, isError } = useGetSavedPosts();
   const { mutate: toggleSave, isPending } = useToggleSavePost();
 
   return (
@@ -31,6 +31,14 @@ export default function SavedPage() {
           {[...Array(6)].map((_, i) => (
             <div key={i} className="skeleton aspect-[4/5] rounded-2xl" />
           ))}
+        </div>
+      ) : isError ? (
+        <div className="card">
+          <EmptyState
+            icon={BookmarkX}
+            title="Saved posts didn't load"
+            hint="Something went wrong on our side. Try again in a little while."
+          />
         </div>
       ) : savedPosts.length === 0 ? (
         <div className="card">

@@ -16,13 +16,15 @@ import {
 
 import Avatar from "@/component/items/Avatar";
 import EmptyState from "@/component/items/EmptyState";
-import { useConversations, useMessages, useSendMessage } from "@/Query/useChat";
+import {
+  PENDING_SENDER_ID,
+  useConversations,
+  useMessages,
+  useSendMessage,
+} from "@/Query/useChat";
 import { useChatSocket } from "@/Query/useChatSocket";
 import { useUser } from "@/context/UserContext";
 import { clockTime, timeAgo } from "@/lib/time";
-
-// useSendMessage marks a message that is still being sent with this sender id
-const PENDING_SENDER_ID = -1;
 
 const MessageStatus = ({
   isRead,

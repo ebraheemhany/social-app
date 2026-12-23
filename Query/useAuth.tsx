@@ -6,6 +6,7 @@ import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { tr } from "@/lib/i18n";
+import { clearSession } from "@/lib/axios";
 
 // login
 export const useLogin = () => {
@@ -57,17 +58,13 @@ export const useRegister = () => {
 };
 
 // logout
-export const useLogout = () => {
-  const router = useRouter();
-
-  return useMutation({
+export const useLogout = () =>
+  useMutation({
     mutationFn: authApi.logout,
-    onSuccess: () => {
-      Cookies.remove("accessToken");
-      toast.success(tr("Logged out"));
-      router.push("/sign-in");
-      localStorage.removeItem("refreshToken");
-      Cookies.remove("isLoggedIn");
+    // Signs out on this device even if the server can't be reached. The full
+    // page load also drops the previous user's cached data.
+    onSettled: () => {
+      clearSession();
+      window.location.href = "/sign-in";
     },
   });
-};

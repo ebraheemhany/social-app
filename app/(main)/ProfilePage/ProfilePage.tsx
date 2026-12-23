@@ -75,7 +75,11 @@ export default function ProfilePage() {
 
   const { user } = useUser();
   const { mutate: deletePost, isPending } = useDeletePostByID();
-  const { data: savedPosts = [], isLoading: savedLoading } = useGetSavedPosts();
+  const {
+    data: savedPosts = [],
+    isLoading: savedLoading,
+    isError: savedError,
+  } = useGetSavedPosts();
   const { mutate: toggleSave } = useToggleSavePost();
   const { data: userPosts = [], isLoading: postsLoading } = useGetUserPosts(
     user?.id ?? "",
@@ -150,6 +154,12 @@ export default function ProfilePage() {
       {activeTab === "saved" &&
         (savedLoading ? (
           <PostGridSkeleton />
+        ) : savedError ? (
+          <EmptyState
+            icon={BookmarkX}
+            title="Saved posts didn't load"
+            hint="Something went wrong on our side. Try again in a little while."
+          />
         ) : savedPosts.length === 0 ? (
           <EmptyState
             icon={Bookmark}

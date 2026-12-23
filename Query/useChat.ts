@@ -23,6 +23,9 @@ export interface Message {
   sender_image: string | null;
 }
 
+// Sender id of a message that is still being sent
+export const PENDING_SENDER_ID = -1;
+
 // ─── Keys ─────────────────────────────────────────────────────────────────────
 
 export const CONVERSATIONS_KEY = ["conversations"] as const;
@@ -97,7 +100,7 @@ export const useSendMessage = (conversationId: number) => {
         content,
         is_read: false,
         created_at: new Date().toISOString(),
-        sender_id: -1, // سيتبدل بعد الـ invalidate
+        sender_id: PENDING_SENDER_ID, // سيتبدل بعد الـ invalidate
         sender_name: "",
         sender_image: null,
       };
