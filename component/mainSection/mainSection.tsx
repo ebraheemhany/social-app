@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useI18n } from "@/context/LangContext";
 import { MessageSquarePlus, WifiOff } from "lucide-react";
 import StoriesBar from "../items/StoriesBar";
@@ -11,7 +12,31 @@ import { useGetAllPosts } from "@/Query/useGetAllPosts";
 
 const MainSection = () => {
   const { t } = useI18n();
-  const { data: posts, isLoading, error, refetch } = useGetAllPosts();
+  const {
+    data,
+    isLoading,
+    error,
+    refetch,
+    hasNextPage,
+    isFetching,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useGetAllPosts();
+  const posts = data?.pages.flatMap((page) => page.posts);
+
+  // Load the next page shortly before the end of the feed comes into view.
+  // Stops after a failure: the button below retries.
+  const endRef = useRef<HTMLDivElement>(null);
+  const canLoadMore = hasNextPage && !isFetching && !isFetchNextPageError;
+  useEffect(() => {
+    if (!canLoadMore || !endRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && fetchNextPage(),
+      { rootMargin: "1000px" },
+    );
+    observer.observe(endRef.current);
+    return () => observer.disconnect();
+  }, [canLoadMore, fetchNextPage]);
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
@@ -21,7 +46,7 @@ const MainSection = () => {
 
       {isLoading ? (
         [...Array(3)].map((_, i) => <PostSkeleton key={i} />)
-      ) : error ? (
+      ) : error && !posts ? (
         <div className="card">
           <EmptyState
             icon={WifiOff}
@@ -43,6 +68,21 @@ const MainSection = () => {
         </div>
       ) : (
         posts?.map((post) => <CommentSection key={post.id} post={post} />)
+      )}
+
+      {hasNextPage && (
+        <div ref={endRef}>
+          {isFetchNextPageError ? (
+            <button
+              onClick={() => fetchNextPage()}
+              className="btn btn-quiet w-full"
+            >
+              {t("Try again")}
+            </button>
+          ) : (
+            <PostSkeleton />
+          )}
+        </div>
       )}
     </div>
   );

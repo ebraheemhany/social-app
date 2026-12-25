@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
-import { POSTS_KEY } from "./useGetAllPosts";
+import { patchPost } from "./useGetAllPosts";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,7 +50,9 @@ export const useCreateComment = (postId: number) => {
         ...(old ?? []),
       ]);
       // ✅ حدّث الـ comments_count في قائمة الـ posts
-      queryClient.invalidateQueries({ queryKey: POSTS_KEY });
+      patchPost(queryClient, postId, (p) => ({
+        comments_count: Number(p.comments_count) + 1,
+      }));
     },
   });
 };
@@ -115,10 +117,14 @@ export const useDeleteComment = (postId: number) => {
       if (ctx?.previous)
         queryClient.setQueryData(commentsKey(postId), ctx.previous);
     },
+    onSuccess: () => {
+      // ✅ حدّث الـ comments_count في قائمة الـ posts
+      patchPost(queryClient, postId, (p) => ({
+        comments_count: Math.max(0, Number(p.comments_count) - 1),
+      }));
+    },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
-      // ✅ حدّث الـ comments_count في قائمة الـ posts
-      queryClient.invalidateQueries({ queryKey: POSTS_KEY });
     },
   });
 };

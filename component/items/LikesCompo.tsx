@@ -3,7 +3,7 @@
 import { Heart } from "lucide-react";
 import { useToggleLike } from "@/Query/useLikes";
 import { useQueryClient } from "@tanstack/react-query";
-import { POSTS_KEY, Post } from "@/Query/useGetAllPosts";
+import { patchPost, POSTS_KEY } from "@/Query/useGetAllPosts";
 import { useI18n } from "@/context/LangContext";
 import { useUser } from "@/context/UserContext";
 
@@ -26,29 +26,11 @@ const LikesCompo = ({
   const handleClick = () => {
     if (!user) return;
 
-    // ✅ Optimistic update على الـ posts list
-    queryClient.setQueryData<Post[]>(POSTS_KEY, (old) =>
-      (old ?? []).map((p) =>
-        p.id === postId
-          ? {
-              ...p,
-              is_liked: !p.is_liked,
-              likes_count: Number(p.likes_count) + (p.is_liked ? -1 : 1),
-            }
-          : p,
-      ),
-    );
-
-    // The single-post page reads its own cache entry
-    queryClient.setQueryData<Post>(["post", String(postId)], (old) =>
-      old
-        ? {
-            ...old,
-            is_liked: !old.is_liked,
-            likes_count: Number(old.likes_count) + (old.is_liked ? -1 : 1),
-          }
-        : old,
-    );
+    // ✅ Optimistic update
+    patchPost(queryClient, postId, (p) => ({
+      is_liked: !p.is_liked,
+      likes_count: Number(p.likes_count) + (p.is_liked ? -1 : 1),
+    }));
 
     toggleLike(undefined, {
       onError: () => {

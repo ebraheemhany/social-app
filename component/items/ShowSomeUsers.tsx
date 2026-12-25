@@ -41,7 +41,11 @@ const ShowSomeUsers = () => {
                     {user.username}
                   </span>
                 </Link>
-                <FollowButton userId={user.id} className="w-full" />
+                <FollowButton
+                  userId={user.id}
+                  isFollowing={user.is_following}
+                  className="w-full"
+                />
               </div>
             ))}
       </div>

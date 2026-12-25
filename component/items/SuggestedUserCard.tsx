@@ -21,6 +21,10 @@ export const SuggestedUserCard = ({ user }: { user: SuggestedUser }) => (
         </span>
       </span>
     </Link>
-    <FollowButton userId={user.id} className="min-h-8 px-3 text-xs" />
+    <FollowButton
+      userId={user.id}
+      isFollowing={user.is_following}
+      className="min-h-8 px-3 text-xs"
+    />
   </div>
 );

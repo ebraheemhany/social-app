@@ -7,6 +7,7 @@ export interface SuggestedUser {
   email: string;
   profile_image: string | null;
   bio: string | null;
+  is_following?: boolean;
 }
 
 export const useGetSuggestedUsers = () => {

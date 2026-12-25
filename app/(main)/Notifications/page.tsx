@@ -133,6 +133,7 @@ export default function NotificationsPage() {
                 {notif.type === "follow" && (
                   <FollowButton
                     userId={Number(notif.sender_id)}
+                    isFollowing={notif.is_following}
                     className="min-h-8 px-3 text-xs"
                   />
                 )}

@@ -63,13 +63,16 @@ export const useGetFollowStats = (userId: number) => {
   });
 };
 
-export const useIsFollowing = (userId: number) => {
+/** Pass `known` when a list already says whether the user is followed, so each
+ *  row doesn't ask the server again. */
+export const useIsFollowing = (userId: number, known?: boolean) => {
   return useQuery<{ isFollowing: boolean }>({
     queryKey: isFollowingKey(userId),
     queryFn: async () => {
       const { data } = await api.get(`/api/users/${userId}/is-following`);
       return data;
     },
+    initialData: known === undefined ? undefined : { isFollowing: known },
     enabled: !!userId,
     staleTime: 30 * 1000,
   });
@@ -137,6 +140,10 @@ export const useToggleFollow = (targetUserId: number) => {
       queryClient.invalidateQueries({ queryKey: isFollowingKey(targetUserId) });
       queryClient.invalidateQueries({ queryKey: followStatsKey(targetUserId) });
       queryClient.invalidateQueries({ queryKey: followersKey(targetUserId) });
+      // Lists that carry the follow state refresh on their next visit, so the
+      // row just clicked doesn't disappear
+      for (const queryKey of [["suggested-users"], ["notifications"]])
+        queryClient.invalidateQueries({ queryKey, refetchType: "none" });
     },
   });
 };

@@ -26,6 +26,7 @@ type Person = {
   username: string;
   profile_image: string | null;
   bio: string | null;
+  is_following?: boolean;
 };
 
 const PersonRow = ({
@@ -120,7 +121,10 @@ export default function FriendsPage() {
                   {t("Message")}
                 </button>
               ) : (
-                <FollowButton userId={person.id} />
+                <FollowButton
+                  userId={person.id}
+                  isFollowing={person.is_following}
+                />
               )}
             </PersonRow>
           ))}

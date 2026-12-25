@@ -5,13 +5,15 @@ import { useIsFollowing, useToggleFollow } from "@/Query/useFollow";
 
 export default function FollowButton({
   userId,
+  isFollowing,
   className = "",
 }: {
   userId: number;
+  isFollowing?: boolean;
   className?: string;
 }) {
   const { t } = useI18n();
-  const { data, isLoading } = useIsFollowing(userId);
+  const { data, isLoading } = useIsFollowing(userId, isFollowing);
   const { mutate: toggleFollow, isPending } = useToggleFollow(userId);
 
   return (

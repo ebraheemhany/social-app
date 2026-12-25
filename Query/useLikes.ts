@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
-import { POSTS_KEY } from "./useGetAllPosts";
+import { patchPost } from "./useGetAllPosts";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -69,10 +69,15 @@ export const useToggleLike = (postId: number, currentUserId: number) => {
       if (ctx?.previous)
         queryClient.setQueryData(likesKey(postId), ctx.previous);
     },
-    onSettled: () => {
+    onSuccess: ({ liked, count }) => {
       // ✅ sync الـ likes_count في قائمة الـ posts
+      patchPost(queryClient, postId, () => ({
+        is_liked: liked,
+        likes_count: count,
+      }));
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: likesKey(postId) });
-      queryClient.invalidateQueries({ queryKey: POSTS_KEY });
     },
   });
 };

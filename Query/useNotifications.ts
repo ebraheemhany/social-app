@@ -15,6 +15,7 @@ export interface AppNotification {
   sender_id: string;
   sender_name: string;
   sender_image: string | null;
+  is_following?: boolean;
 }
 
 interface NotificationsResponse {

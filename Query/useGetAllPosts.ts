@@ -1,4 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useQuery,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -17,19 +22,57 @@ export interface Post {
   is_liked: boolean;
 }
 
+interface PostsPage {
+  posts: Post[];
+  nextCursor?: string | null;
+}
+
 // ─── Keys ─────────────────────────────────────────────────────────────────────
 
 export const POSTS_KEY = ["posts"] as const;
 
+const PAGE_SIZE = 20;
+
+// ─── Cache ────────────────────────────────────────────────────────────────────
+
+/** Change one post wherever it is cached: the feed and its own page. Cheaper
+ *  than refetching every loaded page of the feed after each like or comment. */
+export const patchPost = (
+  queryClient: QueryClient,
+  postId: number,
+  change: (post: Post) => Partial<Post>,
+) => {
+  queryClient.setQueryData<InfiniteData<PostsPage>>(POSTS_KEY, (old) =>
+    old
+      ? {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            posts: page.posts.map((p) =>
+              p.id === postId ? { ...p, ...change(p) } : p,
+            ),
+          })),
+        }
+      : old,
+  );
+  queryClient.setQueryData<Post>(["post", String(postId)], (old) =>
+    old ? { ...old, ...change(old) } : old,
+  );
+};
+
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export const useGetAllPosts = () => {
-  return useQuery<Post[]>({
+  return useInfiniteQuery({
     queryKey: POSTS_KEY,
-    queryFn: async () => {
-      const { data } = await api.get("/api/posts");
-      return data.posts;
+    queryFn: async ({ pageParam }): Promise<PostsPage> => {
+      const { data } = await api.get("/api/posts", {
+        params: { limit: PAGE_SIZE, before: pageParam ?? undefined },
+      });
+      return { posts: data.posts, nextCursor: data.nextCursor };
     },
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     staleTime: 30 * 1000,
   });
 };
