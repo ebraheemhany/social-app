@@ -3,14 +3,6 @@ import api from "@/lib/axios";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export interface FollowUser {
-  id: number;
-  username: string;
-  profile_image: string | null;
-  bio: string | null;
-  created_at: string;
-}
-
 export interface FollowStats {
   followers: number;
   following: number;
@@ -18,38 +10,12 @@ export interface FollowStats {
 
 // ─── Keys ─────────────────────────────────────────────────────────────────────
 
-export const followersKey = (userId: number) => ["followers", userId] as const;
-export const followingKey = (userId: number) => ["following", userId] as const;
 export const followStatsKey = (userId: number) =>
   ["follow-stats", userId] as const;
 export const isFollowingKey = (userId: number) =>
   ["is-following", userId] as const;
 
 // ─── Queries ──────────────────────────────────────────────────────────────────
-
-export const useGetFollowers = (userId: number) => {
-  return useQuery<{ followers: FollowUser[]; total: number }>({
-    queryKey: followersKey(userId),
-    queryFn: async () => {
-      const { data } = await api.get(`/api/users/${userId}/followers`);
-      return data;
-    },
-    enabled: !!userId,
-    staleTime: 30 * 1000,
-  });
-};
-
-export const useGetFollowing = (userId: number) => {
-  return useQuery<{ following: FollowUser[]; total: number }>({
-    queryKey: followingKey(userId),
-    queryFn: async () => {
-      const { data } = await api.get(`/api/users/${userId}/following`);
-      return data;
-    },
-    enabled: !!userId,
-    staleTime: 30 * 1000,
-  });
-};
 
 export const useGetFollowStats = (userId: number) => {
   return useQuery<FollowStats>({
@@ -138,11 +104,17 @@ export const useToggleFollow = (targetUserId: number) => {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: isFollowingKey(targetUserId) });
-      queryClient.invalidateQueries({ queryKey: followStatsKey(targetUserId) });
-      queryClient.invalidateQueries({ queryKey: followersKey(targetUserId) });
+      // Their followers and your own "following" both change
+      queryClient.invalidateQueries({ queryKey: ["follow-stats"] });
       // Lists that carry the follow state refresh on their next visit, so the
       // row just clicked doesn't disappear
-      for (const queryKey of [["suggested-users"], ["notifications"]])
+      for (const queryKey of [
+        ["suggested-users"],
+        ["notifications"],
+        ["followers"],
+        ["following"],
+        ["likes"],
+      ])
         queryClient.invalidateQueries({ queryKey, refetchType: "none" });
     },
   });

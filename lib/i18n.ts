@@ -122,6 +122,10 @@ const ar: Record<string, string> = {
 
   // Profile
   Followers: "متابعون",
+  "No followers yet": "لا يوجد متابعون بعد",
+  "Not following anyone yet": "لا يتابع أحدًا بعد",
+  "No likes yet": "لا توجد إعجابات بعد",
+  "This list didn't load": "تعذر تحميل القائمة",
   "Following ": "يتابع",
   "Posts ": "منشورات",
   "Saved ": "محفوظ",

@@ -6,6 +6,7 @@ import { Bookmark, MessageCircle } from "lucide-react";
 import Avatar from "./Avatar";
 import LikesCompo from "./LikesCompo";
 import CommentCompo from "./CommentCompo";
+import PeopleModal from "./PeopleModal";
 import { useGetSavedPosts, useToggleSavePost } from "@/Query/useSavedPosts";
 import { parseDate, timeAgo } from "@/lib/time";
 import { useI18n } from "@/context/LangContext";
@@ -14,6 +15,7 @@ import { textDir } from "@/lib/textDir";
 export default function CommentSection({ post, defaultOpen = false }) {
   const { t, lang, count } = useI18n();
   const [open, setOpen] = useState(defaultOpen);
+  const [showLikes, setShowLikes] = useState(false);
   const { mutate: toggleSave, isPending: isSaving } = useToggleSavePost();
   const { data: savedPosts = [] } = useGetSavedPosts();
 
@@ -83,8 +85,16 @@ export default function CommentSection({ post, defaultOpen = false }) {
 
       {(likesCount > 0 || commentsCount > 0) && (
         <div className="flex items-center justify-between px-4 pt-3 text-[13px] text-mute tabular-nums">
-          <span data-testid="likes">
-            {likesCount > 0 && count(likesCount, "like")}
+          <span>
+            {likesCount > 0 && (
+              <button
+                data-testid="likes"
+                onClick={() => setShowLikes(true)}
+                className="hover:underline"
+              >
+                {count(likesCount, "like")}
+              </button>
+            )}
           </span>
           {commentsCount > 0 && (
             <button
@@ -120,6 +130,14 @@ export default function CommentSection({ post, defaultOpen = false }) {
       </div>
 
       {open && <CommentCompo postId={post.id} />}
+
+      {showLikes && (
+        <PeopleModal
+          list="likes"
+          id={post.id}
+          onClose={() => setShowLikes(false)}
+        />
+      )}
     </article>
   );
 }

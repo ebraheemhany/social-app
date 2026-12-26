@@ -56,6 +56,7 @@ export default function UserProfilePage() {
   return (
     <>
       <ProfileHeader
+        userId={userId}
         profile={profile}
         posts={posts.length}
         followers={followStats?.followers ?? 0}

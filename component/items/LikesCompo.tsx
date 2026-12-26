@@ -17,11 +17,7 @@ const LikesCompo = ({
   const { t } = useI18n();
   const { user } = useUser();
   const queryClient = useQueryClient();
-  const currentUserId = user ? Number(user.id) : 0;
-  const { mutate: toggleLike, isPending } = useToggleLike(
-    postId,
-    currentUserId,
-  );
+  const { mutate: toggleLike, isPending } = useToggleLike(postId);
 
   const handleClick = () => {
     if (!user) return;

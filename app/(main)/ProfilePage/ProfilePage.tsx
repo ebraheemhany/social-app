@@ -100,6 +100,7 @@ export default function ProfilePage() {
   return (
     <div data-wide>
       <ProfileHeader
+        userId={Number(user.id)}
         profile={user}
         posts={userPosts.length}
         followers={followStats?.followers ?? 0}

@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useI18n } from "@/context/LangContext";
 import Avatar from "./Avatar";
+import PeopleModal from "./PeopleModal";
 
 type Props = {
+  userId: number;
   profile: {
     username: string;
     email?: string | null;
@@ -17,6 +20,7 @@ type Props = {
 };
 
 export default function ProfileHeader({
+  userId,
   profile,
   posts,
   followers,
@@ -24,10 +28,12 @@ export default function ProfileHeader({
   children,
 }: Props) {
   const { t } = useI18n();
-  const stats = [
-    { label: "Posts ", value: posts },
-    { label: "Followers", value: followers },
-    { label: "Following ", value: following },
+  const [openList, setOpenList] = useState<"followers" | "following" | null>(
+    null,
+  );
+  const lists = [
+    { key: "followers" as const, label: "Followers", value: followers },
+    { key: "following" as const, label: "Following ", value: following },
   ];
 
   return (
@@ -58,17 +64,35 @@ export default function ProfileHeader({
           </p>
         )}
 
-        <dl className="mt-4 flex gap-6">
-          {stats.map((stat) => (
-            <div key={t(stat.label)} className="flex items-baseline gap-1.5">
-              <dt className="order-2 text-sm text-mute">{t(stat.label)}</dt>
-              <dd className="font-semibold tabular-nums">
-                {stat.value}
-              </dd>
-            </div>
+        <div className="mt-4 flex gap-6 text-sm text-mute">
+          <span className="flex items-baseline gap-1.5">
+            <span className="text-base font-semibold text-ink tabular-nums">
+              {posts}
+            </span>
+            {t("Posts ")}
+          </span>
+          {lists.map(({ key, label, value }) => (
+            <button
+              key={key}
+              onClick={() => setOpenList(key)}
+              className="flex items-baseline gap-1.5 hover:underline"
+            >
+              <span className="text-base font-semibold text-ink tabular-nums">
+                {value}
+              </span>
+              {t(label)}
+            </button>
           ))}
-        </dl>
+        </div>
       </div>
+
+      {openList && (
+        <PeopleModal
+          list={openList}
+          id={userId}
+          onClose={() => setOpenList(null)}
+        />
+      )}
     </header>
   );
 }

@@ -2,60 +2,24 @@
 
 import { useI18n } from "@/context/LangContext";
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MessageSquare, Users } from "lucide-react";
 import { toast } from "sonner";
 import { tr } from "@/lib/i18n";
-import Avatar from "@/component/items/Avatar";
 import EmptyState from "@/component/items/EmptyState";
 import FollowButton from "@/component/items/FollowButton";
 import PageHeader from "@/component/items/PageHeader";
+import PersonRow from "@/component/items/PersonRow";
 import Tabs from "@/component/items/Tabs";
 import { useGetFriends } from "@/Query/useGetFriends";
 import { useGetSuggestedUsers } from "@/Query/useUsers";
 import { useGetOrCreateConversation } from "@/Query/useChat";
+import type { ListedPerson } from "@/Query/usePeople";
 
 const tabs = [
   { key: "friends" as const, label: "Your friends" },
   { key: "suggestions" as const, label: "Suggestions" },
 ];
-
-type Person = {
-  id: number;
-  username: string;
-  profile_image: string | null;
-  bio: string | null;
-  is_following?: boolean;
-};
-
-const PersonRow = ({
-  person,
-  children,
-}: {
-  person: Person;
-  children: React.ReactNode;
-}) => (
-  <li className="flex items-center gap-3 p-3 sm:px-4">
-    <Link
-      href={`/OuherProfile/${person.id}`}
-      className="flex min-w-0 flex-1 items-center gap-3"
-    >
-      <Avatar src={person.profile_image} name={person.username} size={50} />
-      <span className="min-w-0">
-        <span dir="auto" className="block truncate text-start font-semibold">
-          {person.username}
-        </span>
-        {person.bio && (
-          <span dir="auto" className="block truncate text-start text-sm text-mute">
-            {person.bio}
-          </span>
-        )}
-      </span>
-    </Link>
-    {children}
-  </li>
-);
 
 export default function FriendsPage() {
   const { t } = useI18n();
@@ -74,7 +38,7 @@ export default function FriendsPage() {
     });
   };
 
-  const people: Person[] = tab === "friends" ? friends : suggested;
+  const people: ListedPerson[] = tab === "friends" ? friends : suggested;
   const isLoading = tab === "friends" ? friendsLoading : suggestedLoading;
 
   return (

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useI18n } from "@/context/LangContext";
 import { MessageSquarePlus, WifiOff } from "lucide-react";
 import StoriesBar from "../items/StoriesBar";
@@ -8,6 +7,7 @@ import CreatePost from "../items/CreatePost";
 import CommentSection from "../items/CommentSection";
 import EmptyState from "../items/EmptyState";
 import { PostSkeleton } from "../items/skiltonPost";
+import { useLoadMore } from "@/lib/useLoadMore";
 import { useGetAllPosts } from "@/Query/useGetAllPosts";
 
 const MainSection = () => {
@@ -26,17 +26,11 @@ const MainSection = () => {
 
   // Load the next page shortly before the end of the feed comes into view.
   // Stops after a failure: the button below retries.
-  const endRef = useRef<HTMLDivElement>(null);
-  const canLoadMore = hasNextPage && !isFetching && !isFetchNextPageError;
-  useEffect(() => {
-    if (!canLoadMore || !endRef.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && fetchNextPage(),
-      { rootMargin: "1000px" },
-    );
-    observer.observe(endRef.current);
-    return () => observer.disconnect();
-  }, [canLoadMore, fetchNextPage]);
+  const endRef = useLoadMore(
+    hasNextPage && !isFetching && !isFetchNextPageError,
+    fetchNextPage,
+    1000,
+  );
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
