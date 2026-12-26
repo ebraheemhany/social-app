@@ -4,7 +4,6 @@ import { useI18n } from "@/context/LangContext";
 import { useState } from "react";
 import Avatar from "./Avatar";
 import { timeAgo } from "@/lib/time";
-import { textDir } from "@/lib/textDir";
 import {
   useGetComments,
   useCreateComment,
@@ -110,7 +109,6 @@ const CommentCompo = ({ postId }: { postId: number }) => {
           return (
             <li
               key={c.id}
-              dir={textDir(c.content, c.username)}
               className="group flex items-start gap-2.5"
             >
               <Avatar src={c.profile_image} name={c.username} size={34} />
@@ -157,7 +155,8 @@ const CommentCompo = ({ postId }: { postId: number }) => {
                   <p
                     className="text-sm leading-relaxed break-words whitespace-pre-wrap"
                   >
-                    {c.content}
+                    {/* Reads in its own direction, lines up with the others */}
+                    <bdi>{c.content}</bdi>
                   </p>
                 )}
               </div>
